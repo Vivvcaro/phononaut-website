@@ -1,4 +1,4 @@
-/* Phononaut · built from the Figma frame "Option no video" (page "Final Websites"). */
+/* Acousticon (was Phononaut) · built from the Figma frame "Option no video" (page "Final Websites"). */
 
 :root {
   --sea: #03111a;
@@ -10,7 +10,8 @@
   --accent: #a8d6d6;
   --draft: #f2c3a2;
   --serif: "Cormorant Garamond", Georgia, serif;
-  --sans: "Inter", system-ui, sans-serif;
+  --text: "EB Garamond", Garamond, Georgia, serif;
+  --sans: "Hanken Grotesk", "Helvetica Neue", Arial, sans-serif;
   --wide: 1240px;
 }
 
@@ -438,3 +439,21 @@ main > section:nth-of-type(4n)   { --wpos: 90% 15%; --wsize: cover; --wflip: sca
 .voices .arrow { position: absolute; top: calc(50% + 40px); transform: translateY(-50%); width: 56px; height: 56px; font-size: 22px; z-index: 3; right: 56px; }
 .voices .arrow--left { right: auto; left: 56px; }
 @media (max-width: 760px) { .voices .arrow { width: 44px; height: 44px; right: 12px; } .voices .arrow--left { left: 12px; right: auto; } }
+
+/* Acoustic States type: EB Garamond for text, Hanken Grotesk for labels and buttons,
+   Cormorant Garamond Light in spaced capitals for the name and titles, each A drawn as Λ. */
+body { font-family: var(--text); font-size: 19px; }
+.button, .arrow, .eyebrow, .banner, .paper, .paper__label, .beta__tag, .progress, .soon,
+.signup__label, .signup__input, .signup__submit, .signup__error, .footer__social, .footer__company,
+.footer nav, .statement p.statement__small, .faq summary::after, cite { font-family: var(--sans); }
+.cap { font-family: var(--serif); font-weight: 300; text-transform: uppercase; letter-spacing: .26em; }
+.lam { display: inline-block; transform: scaleY(-1); }
+.nw { white-space: nowrap; }
+.logo span.cap { font-size: 18px; letter-spacing: .26em; }
+h1.cap, h2.cap { font-size: 40px; letter-spacing: .22em; line-height: 1.2; }
+.lead.cap { font-size: 42px; }
+@media (max-width: 720px) {
+  h1.cap, h2.cap, .lead.cap { font-size: 28px; letter-spacing: .18em; }
+  .logo span.cap { font-size: 13px; letter-spacing: .2em; }
+  .logo img { width: 36px; height: auto; }
+}

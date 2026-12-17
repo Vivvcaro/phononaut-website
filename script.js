@@ -110,15 +110,17 @@ if (signup) {
   const done = document.getElementById("signup-done");
   const submit = document.getElementById("signup-submit");
   const copy = {
-    waitlist: { eyebrow: "Private beta", title: "Join the waitlist", lead: "Leave your email and we’ll let you know when there is a place for you.", button: "Join the waitlist", list: "Waitlist", subject: "New Phononaut waitlist sign-up", done: "Thank you, you’re on the list." },
-    subscribe: { eyebrow: "News", title: "Subscribe", lead: "Leave your email to hear about Phononaut, new journeys and live sessions.", button: "Subscribe", list: "Newsletter", subject: "New Phononaut newsletter subscriber", done: "Thank you for subscribing." },
+    waitlist: { eyebrow: "Private beta", title: "Join the waitlist", lead: "Leave your email and we’ll let you know when there is a place for you.", button: "Join the waitlist", list: "Waitlist", subject: "New Acousticon waitlist sign-up", done: "Thank you, you’re on the list." },
+    subscribe: { eyebrow: "News", title: "Subscribe", lead: "Leave your email to hear about Acousticon, new journeys and live sessions.", button: "Subscribe", list: "Newsletter", subject: "New Acousticon newsletter subscriber", done: "Thank you for subscribing." },
   };
   let current = copy.waitlist;
 
   function open(kind) {
     current = copy[kind] || copy.waitlist;
     document.getElementById("signup-eyebrow").textContent = current.eyebrow;
-    document.getElementById("signup-title").textContent = current.title;
+    const titleEl = document.getElementById("signup-title");
+    titleEl.setAttribute("aria-label", current.title);
+    titleEl.innerHTML = '<span aria-hidden="true">' + current.title.split(" ").map((w) => '<span class="nw">' + w.replace(/[Aa]/g, '<span class="lam">V</span>') + "</span>").join(" ") + "</span>";
     document.getElementById("signup-lead").textContent = current.lead;
     document.getElementById("signup-list").value = current.list;
     document.getElementById("signup-subject").value = current.subject;

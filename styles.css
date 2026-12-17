@@ -475,3 +475,49 @@ h3.cap { font-size: clamp(15px, 1.6vw, 19px); letter-spacing: .22em; line-height
   .about__card p, .policy p, .faq details p, .step__card p, .card p, .science p { font-size: 18px; }
   .section__head p, .artists p, .hero__sub { font-size: 19px; }
 }
+
+/* Nav links (Our story) */
+.nav__right { display: flex; align-items: center; gap: 40px; }
+.nav__link { font-size: 15px; color: var(--body); text-decoration: none; }
+.nav__link:hover, .nav__link[aria-current="page"] { color: var(--white); }
+@media (max-width: 760px) { .nav__right { gap: 18px; } .nav__link { font-size: 14px; } }
+
+/* Our story: the myth, told down through the ocean */
+.story { position: relative; overflow: hidden; isolation: isolate; padding: 120px 24px 180px; }
+.story__ocean {
+  position: absolute; inset: 0; z-index: -1;
+  background:
+    linear-gradient(to bottom, rgba(0,8,13,.55), rgba(0,8,13,.35) 25%, rgba(0,8,13,.15) 85%, var(--sea)),
+    url("images/story-ocean.jpg") center top / 100% 100% no-repeat,
+    var(--sea);
+}
+.story__gauge { position: absolute; left: 72px; top: 120px; bottom: 180px; margin: 0; padding: 0; list-style: none; border-left: 1px solid rgba(168,214,214,.35); display: flex; flex-direction: column; justify-content: space-between; }
+.story__gauge li { position: relative; padding-left: 18px; line-height: 1.2; }
+.story__gauge li::before { content: ""; position: absolute; left: 0; top: 7px; width: 10px; height: 1px; background: rgba(168,214,214,.6); }
+.story__gauge b { display: block; font-weight: 500; font-size: 11px; letter-spacing: .1em; color: var(--accent); }
+.story__gauge i { font-family: var(--serif); font-size: 16px; color: rgba(255,255,255,.7); }
+.story__creature { position: absolute; mix-blend-mode: screen; pointer-events: none; animation: story-drift 9s ease-in-out infinite alternate; }
+.story__creature--jelly { right: 9%; top: 22%; width: 150px; }
+.story__creature--seahorse { right: 11%; top: 52%; width: 90px; animation-delay: -3s; }
+.story__creature--snail { right: 7%; top: 80%; width: 300px; animation-delay: -6s; }
+@keyframes story-drift { from { transform: translateY(-10px); } to { transform: translateY(12px); } }
+.story__text { max-width: 760px; margin: 0 auto; }
+.story__text h1 { font-size: 60px; margin: 18px 0 18px; }
+.story__note { font-size: 14px; color: var(--accent); }
+.story__body { margin-top: 56px; display: flex; flex-direction: column; gap: 20px; }
+.story__body p { font-size: 18px; line-height: 1.65; color: #d9e8e9; }
+.story__body p.story__line { font-family: var(--serif); font-style: italic; font-weight: 300; font-size: 30px; line-height: 1.3; color: var(--white); margin-top: 12px; }
+.story__welcome { font-size: 40px; margin-top: 72px; }
+.story__question { font-family: var(--serif); font-weight: 300; font-size: 28px; line-height: 1.3; color: rgba(255,255,255,.8); margin-top: 14px; }
+.story__buttons { margin-top: 40px; }
+@media (max-width: 1180px) { .story__gauge, .story__creature { display: none; } }
+@media (max-width: 760px) {
+  .story { padding: 72px 20px 120px; }
+  .story__text h1 { font-size: 40px; }
+  .story__body p { font-size: 17px; }
+  .story__body p.story__line { font-size: 24px; }
+  .story__welcome { font-size: 30px; }
+  .story__question { font-size: 22px; }
+}
+@media (prefers-reduced-motion: reduce) { .story__creature { animation: none; } }
+@media (prefers-contrast: more) { .story__ocean { background: var(--sea); } .story__body p { color: var(--white); } }

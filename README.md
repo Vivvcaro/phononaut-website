@@ -1,6 +1,6 @@
 # Phononaut website
 
-The Phononaut website: a home page and a privacy policy page. Plain HTML and CSS with a little JavaScript, no build step. Built from the Figma frame "Option no video" on the page "Final Websites" in "Phantom Fish – Phononaut – Websites", and the frame "Phononaut · Privacy policy page (DRAFT)" beside it.
+The Phononaut website: a home page, an Our story page (the company's myth), a Q&A page and a privacy policy page. Plain HTML and CSS with a little JavaScript, no build step. Built from the Figma frame "Option no video" on the page "Final Websites" in "Phantom Fish – Phononaut – Websites", the frame "Phononaut · Privacy policy page (DRAFT)" beside it, and the frame "Acousticon · Our story page · Our myth" (`496:131`).
 
 ## See it on your computer
 

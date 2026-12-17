@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300&family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=Hanken+Grotesk:wght@300;400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20261217a">
+  <link rel="stylesheet" href="styles.css?v=20261217d">
 </head>
 <body>
 
@@ -29,7 +29,7 @@
 
     <section class="hero">
       <div class="hero__words">
-        <h1>Sonic doses for inner world explorations</h1>
+        <h1 class="cap" aria-label="Sonic doses for inner world explorations"><span aria-hidden="true"><span class="nw">Sonic</span> <span class="nw">doses</span> <span class="nw">for</span> <span class="nw">inner</span> <span class="nw">world</span> <span class="nw">explor<span class="lam">V</span>tions</span></span></h1>
         <p class="hero__sub">A psychedelic-like experience through sound</p>
         <div class="buttons">
           <button type="button" class="button" data-signup="waitlist">Join the waitlist</button>
@@ -45,7 +45,7 @@
       <h2 class="lead cap" aria-label="Music is more than just music"><span aria-hidden="true"><span class="nw">Music</span> <span class="nw">is</span> <span class="nw">more</span> <span class="nw">th<span class="lam">V</span>n</span> <span class="nw">just</span> <span class="nw">music</span></span></h2>
       <div class="wrap science__grid">
         <div class="science__felt">
-          <h3>You have felt it</h3>
+          <h3 class="cap" aria-label="You have felt it"><span aria-hidden="true"><span class="nw">You</span> <span class="nw">h<span class="lam">V</span>ve</span> <span class="nw">felt</span> <span class="nw">it</span></span></h3>
           <p class="science__moment" id="moment" aria-live="polite">A song that gave you chills.</p>
           <div class="progress">
             <span id="count">01 / 05</span>
@@ -59,7 +59,7 @@
         <div class="deck">
           <svg class="link-arrow" width="85" height="18" viewBox="0 0 85 18" aria-hidden="true"><path d="M76.6005 9.50813C51.005 20.2224 25.8748 20.5983 0 11.7638C1.8615 9.79011 3.44377 10.542 4.65374 10.9179C13.9612 13.4555 23.5479 13.7375 33.0415 14.1134C46.7235 14.6773 59.6609 11.4818 72.3191 6.31267C72.8776 6.1247 73.3429 5.74877 74.4598 4.99689C68.0377 3.68111 61.6155 5.93675 56.031 3.30518C56.1241 2.92925 56.1241 2.45931 56.2172 2.08337C60.4055 1.80142 64.687 1.51946 68.8753 1.14353C73.0637 0.767587 77.159 0.297683 81.3474 0.0157292C84.4188 -0.17224 85.7219 1.33151 84.605 4.15104C83.2089 7.81643 81.2543 11.1999 79.4859 14.6773C79.2997 15.0532 79.0205 15.5231 78.6482 15.7111C77.6244 16.087 76.6005 16.1811 75.4837 16.463C75.2975 15.5232 74.8321 14.4893 74.9252 13.6435C75.1114 12.5157 75.7629 11.5758 76.6005 9.50813Z" fill="currentColor"/></svg>
           <div class="card">
-            <h3>Science explains it</h3>
+            <h3 class="cap" aria-label="Science explains it"><span aria-hidden="true"><span class="nw">Science</span> <span class="nw">expl<span class="lam">V</span>ins</span> <span class="nw">it</span></span></h3>
             <p class="card__science" id="mechanism">Dopamine and endogenous opioid release</p>
             <div class="wave" id="wave" aria-hidden="true"></div>
             <p class="paper"><span class="paper__label">Reference</span><a id="paper" href="https://doi.org/10.1038/nn.2726" target="_blank" rel="noopener">Salimpoor et al. (2011). Anatomically distinct dopamine release during anticipation and experience of peak emotion to music. Nature Neuroscience.</a></p>
@@ -76,7 +76,7 @@
             <div class="step__picture"><img src="images/step-intention.jpg" alt="The app's ocean, with the dose and intention choices open" width="551" height="639"></div>
             <div class="step__card">
               <p class="eyebrow">01 · Before</p>
-              <h3>Choose a dose and intention</h3>
+              <h3 class="cap" aria-label="Choose a dose and intention"><span aria-hidden="true"><span class="nw">Choose</span> <span class="nw"><span class="lam">V</span></span> <span class="nw">dose</span> <span class="nw"><span class="lam">V</span>nd</span> <span class="nw">intention</span></span></h3>
               <p>Choose a topic to explore and how deep you want to go.</p>
               <p class="beta"><span class="beta__tag">BETA</span><span>These are the doses and journeys available in the beta. More are coming soon.</span></p>
             </div>
@@ -85,7 +85,7 @@
             <div class="step__picture"><img src="images/step-listen.jpg" alt="The listening screen: a glass bubble and the time remaining" width="551" height="460"></div>
             <div class="step__card">
               <p class="eyebrow">02 · During</p>
-              <h3>Listen</h3>
+              <h3 class="cap" aria-label="Listen"><span aria-hidden="true"><span class="nw">Listen</span></span></h3>
               <p>Headphones on, lying down, in the dark, no interruptions.</p>
             </div>
           </article>
@@ -93,7 +93,7 @@
             <div class="step__picture step__picture--print"><img src="images/step-found.jpg" alt="" width="551" height="460"><img class="fingerprint" src="images/fingerprint.png" alt="A glowing turquoise fingerprint" width="430" height="700"></div>
             <div class="step__card">
               <p class="eyebrow">03 · After</p>
-              <h3>Track what you found</h3>
+              <h3 class="cap" aria-label="Track what you found"><span aria-hidden="true"><span class="nw">Tr<span class="lam">V</span>ck</span> <span class="nw">wh<span class="lam">V</span>t</span> <span class="nw">you</span> <span class="nw">found</span></span></h3>
               <p>Capture the sensations, emotions and insights that surfaced. Revisit your reflections over time to discover patterns and explore what each journey means to you.</p>
             </div>
           </article>
@@ -104,13 +104,13 @@
     <section id="doses" class="section" style="padding-top:40px">
       <div class="wrap">
         <div class="section__head">
-          <h2>Each dose sits at its own depth.</h2>
+          <h2 class="cap" aria-label="Each dose sits at its own depth."><span aria-hidden="true"><span class="nw">E<span class="lam">V</span>ch</span> <span class="nw">dose</span> <span class="nw">sits</span> <span class="nw"><span class="lam">V</span>t</span> <span class="nw">its</span> <span class="nw">own</span> <span class="nw">depth.</span></span></h2>
           <p>The longer the dose, the deeper and more immersive it becomes.</p>
         </div>
         <div class="doses">
-          <div class="dose"><img src="images/dose-micro.png" alt="" width="260" height="110"><h3>Microdose</h3><p>Nearer the surface.</p></div>
-          <div class="dose"><img src="images/dose-medium.png" alt="" width="260" height="110"><h3>Medium dose</h3><p>Deeper.</p></div>
-          <div class="dose dose--soon"><img src="images/dose-macro.png" alt="" width="260" height="110"><h3>Macrodose</h3><p>The deep.</p><span class="soon">COMING SOON</span></div>
+          <div class="dose"><img src="images/dose-micro.png" alt="" width="260" height="110"><h3 class="cap" aria-label="Microdose"><span aria-hidden="true"><span class="nw">Microdose</span></span></h3><p>Nearer the surface.</p></div>
+          <div class="dose"><img src="images/dose-medium.png" alt="" width="260" height="110"><h3 class="cap" aria-label="Medium dose"><span aria-hidden="true"><span class="nw">Medium</span> <span class="nw">dose</span></span></h3><p>Deeper.</p></div>
+          <div class="dose dose--soon"><img src="images/dose-macro.png" alt="" width="260" height="110"><h3 class="cap" aria-label="Macrodose"><span aria-hidden="true"><span class="nw">M<span class="lam">V</span>crodose</span></span></h3><p>The deep.</p><span class="soon">COMING SOON</span></div>
         </div>
       </div>
     </section>
@@ -120,7 +120,7 @@
     <section class="section">
       <div class="wrap">
         <div class="section__head">
-          <h2>Hundreds of people have experienced it worldwide</h2>
+          <h2 class="cap" aria-label="Hundreds of people have experienced it worldwide"><span aria-hidden="true"><span class="nw">Hundreds</span> <span class="nw">of</span> <span class="nw">people</span> <span class="nw">h<span class="lam">V</span>ve</span> <span class="nw">experienced</span> <span class="nw">it</span> <span class="nw">worldwide</span></span></h2>
           <p>Acousticon emerged from founder and CEO Viviana Caro’s PhD research into sound, ritual and consciousness, and her personal experience of navigating mental health challenges through music.</p>
           <p>Her methodology, <a class="inline-link" href="https://www.acousticstates.com"><em>Acoustic States of Consciousness</em></a>, explores altered states through sound and has been shared with hundreds of people worldwide.</p>
         </div>
@@ -180,7 +180,7 @@
 
     <section id="artists" class="section section--water">
       <div class="wrap artists">
-        <h2>No AI-generated music.</h2>
+        <h2 class="cap" aria-label="No AI-generated music."><span aria-hidden="true"><span class="nw">No</span> <span class="nw"><span class="lam">V</span>I-gener<span class="lam">V</span>ted</span> <span class="nw">music.</span></span></h2>
         <p>Acousticon is built with musicians, composers and sound artists who understand the power of sound.</p>
         <div class="buttons">
           <button type="button" class="button" id="collab-open">Apply as a collaborator</button>
@@ -199,7 +199,7 @@
 
 
     <section class="closing">
-      <h2 class="healing">Healing often begins when<br>the story changes</h2>
+      <h2 class="healing cap" aria-label="Healing often begins when the story changes"><span aria-hidden="true"><span class="nw">He<span class="lam">V</span>ling</span> <span class="nw">often</span> <span class="nw">begins</span> <span class="nw">when</span> <span class="nw">the</span> <span class="nw">story</span> <span class="nw">ch<span class="lam">V</span>nges</span></span></h2>
       <p class="closing__sub">Contact us</p>
       <nav class="socials" aria-label="Acousticon on social media">
         <a class="social" href="#" aria-label="Acousticon on Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="17.4" cy="6.6" r="1.2" fill="currentColor"/></svg></a>

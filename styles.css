@@ -574,3 +574,47 @@ h3.cap { font-size: clamp(15px, 1.6vw, 19px); letter-spacing: .22em; line-height
 .phononaut { text-align: center; }
 .phononaut p { font-size: 22px; line-height: 1.4; color: var(--white); margin: 20px 0 32px; }
 .phononaut .button { display: inline-flex; text-decoration: none; }
+
+/* One set of text sizes for the whole site. Change a size here, not on a single part of a page.
+   label: capitals (small headings above titles, buttons, tags) · small: footer, banner, names, forms
+   text: reading · lead: the line under a title · title-s: titles inside cards */
+:root { --t-label: 14px; --t-small: 16px; --t-text: 21px; --t-lead: 24px; --t-title-s: 24px; --t-quote: 27px; }
+@media (max-width: 760px) { :root { --t-label: 13px; --t-small: 15px; --t-text: 19px; --t-lead: 21px; --t-title-s: 21px; --t-quote: 24px; } }
+
+body { font-size: var(--t-text); }
+.eyebrow, .about__card p.eyebrow, .step__card p.eyebrow, .policy p.eyebrow, .button, button.button, .button--small,
+.paper__label, .beta__tag, .soon, .story__gauge b { font-size: var(--t-label); }
+.button, button.button { letter-spacing: .13em; }
+.eyebrow, .paper__label, .soon { letter-spacing: .15em; }
+
+.banner, .progress, .card p.paper, .science p.paper, .paper, .paper a, .quote cite, .footer, .footer__social, .footer__company,
+.footer__links a, .signup__label, .signup__hint, .signup__error, .file__button, .file__name, .policy p.note, .policy p.draft-flag,
+.draft-flag { font-size: var(--t-small); }
+.nav__link { font-size: 18px; }
+.story__gauge i { font-size: 18px; }
+
+.about__card p, .policy p, .faq details p, .step__card p, .card p, .science p, .dose p, .beta, .signup__lead { font-size: var(--t-text); line-height: 1.5; }
+.section__head p, .artists p, .hero__sub, .phononaut p, .statement p.statement__small { font-size: var(--t-lead); line-height: 1.45; }
+.quote p { font-size: var(--t-quote); }
+
+h3.cap { font-size: var(--t-title-s); letter-spacing: .16em; }
+#voices-title.cap, .policy h2.cap { font-size: clamp(22px, 2.6vw, 30px); letter-spacing: .22em; }
+.logo span.cap { font-size: 17px; letter-spacing: .24em; }
+
+@media (max-width: 760px) {
+  .nav .logo span.cap { font-size: 15px; letter-spacing: .16em; }
+  .nav__link { font-size: 17px; }
+  .nav .button { font-size: var(--t-label); letter-spacing: .1em; padding: 10px 18px; }
+  .nav__more { display: none; }
+}
+
+/* Spacing and line breaks that go with the sizes above */
+.nav .button { gap: 0; }
+.hero__sub, .section__head p, .artists p, .phononaut p, .statement p, .banner { text-wrap: balance; }
+.statement p.statement__small { font-family: var(--text); }
+.science p.science__moment { font-size: 36px; line-height: 1.25; }
+.artists .buttons, .privacy .button { margin-top: 32px; }
+@media (max-width: 760px) {
+  .science p.science__moment { font-size: 28px; }
+  .hero .button { padding-inline: 20px; letter-spacing: .09em; }
+}

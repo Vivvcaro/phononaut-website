@@ -153,7 +153,7 @@ if (signup) {
       form.querySelectorAll(".signup__label, .signup__input, .signup__submit, .signup__error, #signup-eyebrow, #signup-title, #signup-lead").forEach((el) => (el.hidden = true));
       done.textContent = current.done; done.hidden = false;
     } catch (err) {
-      error.textContent = "Something went wrong. Please try again, or write to hello@phononaut.com.";
+      error.textContent = "Something went wrong. Please try again, or write to hello@acousticon.app.";
     } finally {
       submit.disabled = false; submit.textContent = label;
     }
@@ -215,7 +215,7 @@ if (collab) {
       form.reset(); fileName.textContent = "No file chosen";
       fields.hidden = true; done.hidden = false;
     } catch (err) {
-      error.textContent = "Something went wrong. Please try again, or write to hello@phononaut.com.";
+      error.textContent = "Something went wrong. Please try again, or write to hello@acousticon.app.";
     } finally {
       submit.disabled = false; submit.textContent = label;
     }

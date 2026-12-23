@@ -618,3 +618,12 @@ h3.cap { font-size: var(--t-title-s); letter-spacing: .16em; }
   .science p.science__moment { font-size: 28px; }
   .hero .button { padding-inline: 20px; letter-spacing: .09em; }
 }
+
+/* Movement (motion.js). The pond shows the fish only within the story, however far the page is scrolled */
+.story__pond { position: absolute; inset: 0; z-index: -1; clip-path: inset(0); pointer-events: none; }
+.story__pond canvas { position: fixed; left: 0; top: 0; will-change: transform, opacity; }
+.step__picture.is-alive { position: relative; }
+.step__picture.is-alive img { opacity: .45; }
+.particles { position: absolute; inset: 0; width: 100%; height: 100%; }
+.dose__picture { display: block; width: 260px; height: 110px; margin: 0 auto 14px; }
+.dose--soon .dose__picture { opacity: .55; }

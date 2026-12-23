@@ -4,12 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Acousticon · Sonic doses for inner world explorations</title>
-  <meta name="description" content="A psychedelic-like experience through sound. Guided listening journeys for your iPhone, from Phantom Fish.">
+  <meta name="description" content="A psychedelic experience only through sound. Guided listening journeys for your iPhone, from Phantom Fish.">
   <link rel="icon" href="images/half-fish.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300&family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=Hanken+Grotesk:wght@300;400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20261223h">
+  <link rel="stylesheet" href="styles.css?v=20261223k">
 </head>
 <body>
 
@@ -33,7 +33,7 @@
     <section class="hero">
       <div class="hero__words">
         <h1 class="cap" aria-label="Sonic doses for inner world explorations"><span aria-hidden="true"><span class="nw">Sonic</span> <span class="nw">doses</span> <span class="nw">for</span> <span class="nw">inner</span> <span class="nw">world</span> <span class="nw">explor<span class="lam">V</span>tions</span></span></h1>
-        <p class="hero__sub">A psychedelic-like experience through sound</p>
+        <p class="hero__sub">A psychedelic experience only through sound</p>
         <div class="buttons">
           <button type="button" class="button" data-signup="waitlist">Join the waitlist</button>
           <button type="button" class="button button--outline" data-signup="subscribe">Subscribe</button>
@@ -93,7 +93,7 @@
             </div>
           </article>
           <article class="step">
-            <div class="step__picture"><img src="images/dives-timeline.svg?v=2" alt="A flowing line with a point of light for each dive" width="696" height="792"></div>
+            <div class="step__picture"><img src="images/dives-timeline.svg?v=3" alt="A flowing line with a point of light for each dive" width="696" height="792"></div>
             <div class="step__card">
               <p class="eyebrow">03 · After</p>
               <h3 class="cap" aria-label="Track what you found"><span aria-hidden="true"><span class="nw">Tr<span class="lam">V</span>ck</span> <span class="nw">wh<span class="lam">V</span>t</span> <span class="nw">you</span> <span class="nw">found</span></span></h3>
@@ -101,7 +101,7 @@
             </div>
           </article>
           <article class="step">
-            <div class="step__picture"><img src="images/constellation-over-time.jpg" alt="A constellation of coloured stars, gathered in seven clusters" width="1170" height="1000"></div>
+            <div class="step__picture"><img data-particles src="images/constellation-over-time.jpg" alt="A constellation of coloured stars, gathered in seven clusters" width="1170" height="1000"></div>
             <div class="step__card">
               <p class="eyebrow">04 · Over time</p>
               <h3 class="cap" aria-label="Understand your patterns"><span aria-hidden="true"><span class="nw">Underst<span class="lam">V</span>nd</span> <span class="nw">your</span> <span class="nw">p<span class="lam">V</span>tterns</span></span></h3>
@@ -109,9 +109,9 @@
             </div>
           </article>
           <article class="step">
-            <div class="step__picture"><img src="images/constellation-together.jpg" alt="A large web of light joining hundreds of small stars" width="1170" height="1100"></div>
+            <div class="step__picture"><img data-particles src="images/constellation-together.jpg" alt="A large web of light joining hundreds of small stars" width="1170" height="1100"></div>
             <div class="step__card">
-              <p class="eyebrow">05 · Together</p>
+              <p class="eyebrow">05 · Find other phononauts</p>
               <h3 class="cap" aria-label="Connect with others"><span aria-hidden="true"><span class="nw">Connect</span> <span class="nw">with</span> <span class="nw">others</span></span></h3>
               <p>Find people whose dives echo yours, or who are living through the same moments in life.</p>
             </div>
@@ -135,9 +135,9 @@
           <p>The longer the dose, the deeper and more immersive it becomes.</p>
         </div>
         <div class="doses">
-          <div class="dose"><img src="images/dose-micro.png" alt="" width="260" height="110"><h3 class="cap" aria-label="Microdose"><span aria-hidden="true"><span class="nw">Microdose</span></span></h3><p>Nearer the surface.</p></div>
-          <div class="dose"><img src="images/dose-medium.png" alt="" width="260" height="110"><h3 class="cap" aria-label="Medium dose"><span aria-hidden="true"><span class="nw">Medium</span> <span class="nw">dose</span></span></h3><p>Deeper.</p></div>
-          <div class="dose dose--soon"><img src="images/dose-macro.png" alt="" width="260" height="110"><h3 class="cap" aria-label="Macrodose"><span aria-hidden="true"><span class="nw">M<span class="lam">V</span>crodose</span></span></h3><p>The deep.</p><span class="soon">COMING SOON</span></div>
+          <div class="dose"><img data-dose="micro" src="images/dose-micro.png" alt="" width="260" height="110"><h3 class="cap" aria-label="Microdose"><span aria-hidden="true"><span class="nw">Microdose</span></span></h3><p>Nearer the surface.</p></div>
+          <div class="dose"><img data-dose="medium" src="images/dose-medium.png" alt="" width="260" height="110"><h3 class="cap" aria-label="Medium dose"><span aria-hidden="true"><span class="nw">Medium</span> <span class="nw">dose</span></span></h3><p>Deeper.</p></div>
+          <div class="dose dose--soon"><img data-dose="macro" src="images/dose-macro.png" alt="" width="260" height="110"><h3 class="cap" aria-label="Macrodose"><span aria-hidden="true"><span class="nw">M<span class="lam">V</span>crodose</span></span></h3><p>The deep.</p><span class="soon">COMING SOON</span></div>
         </div>
       </div>
     </section>
@@ -274,5 +274,6 @@
     </form>
   </dialog>
   <script src="script.js?v=20261217a"></script>
+  <script src="motion.js?v=4"></script>
 </body>
 </html>

@@ -641,7 +641,7 @@ h3.cap { font-size: var(--t-title-s); letter-spacing: .16em; }
 .nauts li:nth-child(3) { --d: 245px; left: 31%; top: 8px; animation-duration: 12s; animation-delay: -8s; }
 .nauts li:nth-child(4) { --d: 285px; left: 36%; top: 305px; animation-duration: 15s; animation-delay: -3s; font-size: 19px; }
 .nauts li:nth-child(4) strong { font-size: 23px; }
-.nauts li:nth-child(5) { --d: 390px; right: 0; top: 110px; animation-duration: 17s; animation-delay: -9s; font-size: 24px; color: var(--white); border-color: rgba(214, 196, 255, .6); box-shadow: inset 0 0 50px rgba(168, 148, 255, .26), 0 0 70px rgba(150, 125, 255, .28); }
+.nauts li:nth-child(5) { --d: 390px; right: 0; top: 110px; animation-duration: 17s; animation-delay: -9s; font-size: 23px; color: var(--white); border-color: rgba(214, 196, 255, .6); box-shadow: inset 0 0 50px rgba(168, 148, 255, .26), 0 0 70px rgba(150, 125, 255, .28); }
 .nauts li:nth-child(5) strong { font-size: 38px; text-shadow: 0 0 26px rgba(168, 148, 255, .75); }
 @keyframes bob { 0% { transform: translate(-5px, 8px) scale(1); } 35% { transform: translate(4px, -3px) scale(1.012, .992); } 70% { transform: translate(-2px, -9px) scale(.994, 1.01); } 100% { transform: translate(6px, 5px) scale(1.008); } }
 @media (max-width: 1099px) {
@@ -660,7 +660,7 @@ h3.cap { font-size: var(--t-title-s); letter-spacing: .16em; }
   .nauts li:nth-child(3) { --d: 190px; }
   .nauts li:nth-child(4) { --d: 216px; font-size: 17px; }
   .nauts li:nth-child(4) strong { font-size: 19px; }
-  .nauts li:nth-child(5) { --d: min(296px, 100%); height: auto; aspect-ratio: 1; padding: 0 28px; align-self: center; margin: 40px 0 0 !important; font-size: 21px; }
+  .nauts li:nth-child(5) { --d: min(296px, 100%); height: auto; aspect-ratio: 1; padding: 0 28px; align-self: center; margin: 40px 0 0 !important; font-size: 19px; }
   .nauts li:nth-child(5) strong { font-size: 28px; }
 }
 @media (max-width: 350px) { .nauts li:nth-child(-n+3) { --d: 166px; } .nauts li:nth-child(4) { --d: 196px; margin-top: 12px !important; font-size: 16px; } }

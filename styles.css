@@ -627,3 +627,45 @@ h3.cap { font-size: var(--t-title-s); letter-spacing: .16em; }
 .particles { position: absolute; inset: 0; width: 100%; height: 100%; }
 .dose__picture { display: block; width: 260px; height: 110px; margin: 0 auto 14px; }
 .dose--soon .dose__picture { opacity: .55; }
+
+/* The explorers as floating bubbles, growing up to the phononauts */
+.nauts { list-style: none; position: relative; max-width: 1100px; height: 610px; margin: 48px auto 40px; padding: 0; }
+.nauts li { --d: 220px; position: absolute; box-sizing: border-box; width: var(--d); height: var(--d); padding: 0 calc(var(--d) * .1); display: flex; flex-direction: column-reverse; align-items: center; justify-content: center; gap: 8px; text-align: center; text-wrap: balance; font-size: 18px; line-height: 1.3; border-radius: 50%; border: 1px solid rgba(190, 220, 255, .34);
+  background: radial-gradient(circle at 50% 50%, rgba(4, 16, 30, .5) 0 52%, rgba(110, 150, 215, .13) 82%, rgba(178, 205, 255, .3) 100%);
+  box-shadow: inset 0 0 26px rgba(150, 185, 245, .16), 0 0 34px rgba(110, 150, 230, .12); animation: bob 11s ease-in-out infinite alternate; }
+.nauts li::before { content: ""; position: absolute; inset: 5%; border-radius: 50%; border: 2px solid transparent; border-top-color: rgba(235, 245, 255, .6); transform: rotate(-42deg); -webkit-mask: linear-gradient(90deg, transparent 22%, #000 50%, transparent 78%); mask: linear-gradient(90deg, transparent 22%, #000 50%, transparent 78%); }
+.nauts li::after { content: ""; position: absolute; inset: 6%; border-radius: 50%; border: 1px solid transparent; border-bottom-color: rgba(200, 175, 255, .5); transform: rotate(-38deg); -webkit-mask: linear-gradient(90deg, transparent 28%, #000 50%, transparent 72%); mask: linear-gradient(90deg, transparent 28%, #000 50%, transparent 72%); }
+.nauts strong { font-family: var(--serif); font-weight: 300; font-size: 20px; letter-spacing: .1em; color: var(--white); }
+.nauts li:nth-child(1) { left: 0; top: 30px; }
+.nauts li:nth-child(2) { --d: 230px; left: 12%; top: 290px; animation-duration: 13s; animation-delay: -5s; }
+.nauts li:nth-child(3) { --d: 245px; left: 31%; top: 8px; animation-duration: 12s; animation-delay: -8s; }
+.nauts li:nth-child(4) { --d: 285px; left: 36%; top: 305px; animation-duration: 15s; animation-delay: -3s; font-size: 19px; }
+.nauts li:nth-child(4) strong { font-size: 23px; }
+.nauts li:nth-child(5) { --d: 390px; right: 0; top: 110px; animation-duration: 17s; animation-delay: -9s; font-size: 24px; color: var(--white); border-color: rgba(214, 196, 255, .6); box-shadow: inset 0 0 50px rgba(168, 148, 255, .26), 0 0 70px rgba(150, 125, 255, .28); }
+.nauts li:nth-child(5) strong { font-size: 38px; text-shadow: 0 0 26px rgba(168, 148, 255, .75); }
+@keyframes bob { 0% { transform: translate(-5px, 8px) scale(1); } 35% { transform: translate(4px, -3px) scale(1.012, .992); } 70% { transform: translate(-2px, -9px) scale(.994, 1.01); } 100% { transform: translate(6px, 5px) scale(1.008); } }
+@media (max-width: 1099px) {
+  .nauts { height: auto; display: flex; flex-wrap: wrap; justify-content: center; gap: 22px 40px; max-width: 700px; }
+  .nauts li { position: relative; inset: auto !important; }
+  .nauts li:nth-child(odd):not(:last-child) { margin-top: 26px; }
+}
+@media (max-width: 760px) {
+  .nauts { flex-direction: column; flex-wrap: nowrap; gap: 0; max-width: 360px; margin: 32px auto 28px; }
+  .nauts li { --d: 186px; margin: 0 0 -22px !important; font-size: 17px; line-height: 1.25; gap: 6px; }
+  .nauts li:nth-child(odd) { align-self: flex-start; }
+  .nauts li:nth-child(even) { align-self: flex-end; }
+  .nauts li:nth-child(1) { --d: 176px; }
+  .nauts li:nth-child(2) { --d: 182px; }
+  .nauts strong { font-size: 17px; letter-spacing: .08em; }
+  .nauts li:nth-child(3) { --d: 190px; }
+  .nauts li:nth-child(4) { --d: 216px; font-size: 17px; }
+  .nauts li:nth-child(4) strong { font-size: 19px; }
+  .nauts li:nth-child(5) { --d: min(296px, 100%); height: auto; aspect-ratio: 1; padding: 0 28px; align-self: center; margin: 40px 0 0 !important; font-size: 21px; }
+  .nauts li:nth-child(5) strong { font-size: 28px; }
+}
+@media (max-width: 350px) { .nauts li:nth-child(-n+3) { --d: 166px; } .nauts li:nth-child(4) { --d: 196px; margin-top: 12px !important; font-size: 16px; } }
+.phononaut { overflow-x: clip; }
+@media (prefers-reduced-motion: reduce) { .nauts li { animation: none; } }
+/* Tablets: the doses share the width */
+.dose { min-width: 0; }
+.dose__picture { max-width: 100%; }

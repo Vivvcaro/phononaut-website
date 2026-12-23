@@ -521,3 +521,16 @@ h3.cap { font-size: clamp(15px, 1.6vw, 19px); letter-spacing: .22em; line-height
 }
 @media (prefers-reduced-motion: reduce) { .story__creature { animation: none; } }
 @media (prefers-contrast: more) { .story__ocean { background: var(--sea); } .story__body p { color: var(--white); } }
+/* Small labels in the bio card keep their label size */
+.about__card p.eyebrow { font-size: 11px; }
+/* Phones: the name, Our story and the button share one line */
+@media (max-width: 480px) {
+  .nav__inner { padding-left: 14px; padding-right: 14px; gap: 10px; }
+  .nav__right { gap: 10px; }
+  .nav .logo { gap: 6px; }
+  .nav .logo img { width: 30px; }
+  .nav .logo span.cap { font-size: 11px; letter-spacing: .14em; }
+  .nav__link { font-size: 14px; white-space: nowrap; }
+  .nav .button { padding: 9px 12px; font-size: 9px; letter-spacing: .08em; }
+}
+@media (max-width: 350px) { .nav .logo img { display: none; } }

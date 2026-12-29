@@ -75,7 +75,7 @@
       if (press < 0.01) return [x, y];
       const ax = x - px, ay = y - py, reach = D * 0.27, near = (ax * ax + ay * ay) / (reach * reach);
       if (near >= 1) return [x, y];
-      const f = (1 - near) ** 2 * press * D * 0.075 / Math.sqrt(ax * ax + ay * ay + D * D * 0.0016);
+      const f = (1 - near) ** 2 * press * D * 0.046 / Math.sqrt(ax * ax + ay * ay + D * D * 0.0016);
       return [x + ax * f, y + ay * f];
     };
     // a place in the tunnel: how far out it is, and where that lies once the tunnel leans
@@ -87,7 +87,7 @@
     // the particles: loose in the water at first, they swirl in and gather on the edge and along the tunnel
     const dust = Array.from({ length: innerWidth < 760 ? 750 : 1700 }, (_, n) => {
       const r = Math.random, edge = r() < 0.58;
-      return { edge, turn: r(), z: r(), out: (r() + r() + r() - 1.5) * 0.17, far: 1.04 + 0.6 * r(), swirl: (r() - 0.35) * 0.3, wait: r() * 0.62, tone: n % 6, r: 0.45 + 0.75 * r() ** 2, p: r() * TAU, v: 0.3 + 0.6 * r(), go: 0.002 + 0.004 * r() };
+      return { edge, turn: r(), z: r(), out: (r() + r() + r() - 1.5) * 0.17, far: 1.04 + 0.6 * r(), swirl: (r() - 0.35) * 0.3, wait: r() * 0.62, tone: n % 6, r: 0.4 + 0.6 * r() ** 2, p: r() * TAU, v: 0.3 + 0.6 * r(), go: 0.002 + 0.004 * r() };
     }).sort((a, b) => a.tone - b.tone);
     const spot = (turn, out) => {
       const w = turn - Math.floor(turn), k = loose(w), a = turn * TAU - Math.PI / 2, q = (D / 2 - 2) * (1 + k * (breath(turn) + out));
@@ -100,23 +100,23 @@
       const tell = Math.round(ease(read) * 100) / 100; if (tell !== told) bubble.style.setProperty("--read", told = tell);
       c.setTransform(fine, 0, 0, fine, 0, 0); c.globalAlpha = 1; c.globalCompositeOperation = "source-over"; c.clearRect(0, 0, S, S);
       c.lineJoin = "round"; c.strokeStyle = "#fff";
-      press += (held - press) * Math.min(1, dt * 3); px += (tx - px) * Math.min(1, dt * 7); py += (ty - py) * Math.min(1, dt * 7);
-      const toX = held ? Math.max(-1, Math.min(1, (tx - S / 2) / D)) * 0.34 : 0.13 * Math.sin(t * 0.21), toY = held ? Math.max(-1, Math.min(1, (ty - S / 2) / D)) * 0.34 : 0.1 * Math.cos(t * 0.17);
-      leanX += (toX - leanX) * Math.min(1, dt * 1.6); leanY += (toY - leanY) * Math.min(1, dt * 1.6);
+      press += (held - press) * Math.min(1, dt * 1.8); px += (tx - px) * Math.min(1, dt * 4); py += (ty - py) * Math.min(1, dt * 4);
+      const toX = held ? Math.max(-1, Math.min(1, (tx - S / 2) / D)) * 0.2 : 0.13 * Math.sin(t * 0.21), toY = held ? Math.max(-1, Math.min(1, (ty - S / 2) / D)) * 0.2 : 0.1 * Math.cos(t * 0.17);
+      leanX += (toX - leanX) * Math.min(1, dt); leanY += (toY - leanY) * Math.min(1, dt);
       // the tunnel: soft rings that come slowly out of the distance, each turned a little from the last
       const depth = ease((read - 0.08) / 0.72);
       if (depth > 0.01) {
         for (let n = 0; n < rings; n++) {
-          const z = (n / rings + t * 0.022) % 1, q = wide(z), light = seen(z) * depth;
+          const z = (n / rings + t * 0.014) % 1, q = wide(z), light = seen(z) * depth;
           for (let s = 0; s < 3; s++) {
             c.beginPath();
             for (let v = 0; v <= 60; v++) {
               const a = v / 60 * TAU, w = q * (1 + 0.035 * Math.sin(2 * a + z * 7 + s * 0.5 + t * 0.12) + 0.02 * Math.sin(3 * a - z * 9 - s * 0.7));
               c.lineTo(...inside(a, w));
             }
-            c.globalAlpha = 0.18 * light; c.lineWidth = 0.55; c.stroke();
+            c.globalAlpha = 0.1 * light; c.lineWidth = 0.55; c.stroke();
           }
-          c.globalAlpha = 0.016 * light; c.lineWidth = 12 * q; c.stroke();
+          c.globalAlpha = 0.01 * light; c.lineWidth = 12 * q; c.stroke();
         }
         // threads that run along it, curling as they go
         for (let n = 0; n < runs; n++) {
@@ -124,7 +124,7 @@
           for (let g = 0; g < 4; g++) {
             c.beginPath();
             for (let v = 0; v <= 6; v++) { const z = 0.42 + (g + v / 6) * 0.14; c.lineTo(...inside(a + curl * z, wide(z))); }
-            c.globalAlpha = 0.17 * depth * seen(0.42 + (g + 0.5) * 0.14); c.lineWidth = 0.5; c.stroke();
+            c.globalAlpha = 0.08 * depth * seen(0.42 + (g + 0.5) * 0.14); c.lineWidth = 0.5; c.stroke();
           }
         }
       }
@@ -135,12 +135,12 @@
           const turn = n / steps, a = turn * TAU, [x, y] = spot(turn, 0.022 * Math.sin(2 * a + s * 0.45 + t * 0.11) + 0.014 * Math.sin(3 * a - s * 0.6 - t * 0.08));
           c.lineTo(x, y + (s - 3) * 0.12);
         }
-        if (s % 3 === 0) { c.globalAlpha = 0.034; c.lineWidth = 15; c.stroke(); c.globalAlpha = 0.05; c.lineWidth = 6; c.stroke(); }
-        c.globalAlpha = 0.22; c.lineWidth = 0.6; c.stroke();
+        if (s % 3 === 0) { c.globalAlpha = 0.022; c.lineWidth = 15; c.stroke(); c.globalAlpha = 0.032; c.lineWidth = 6; c.stroke(); }
+        c.globalAlpha = 0.17; c.lineWidth = 0.6; c.stroke();
       }
       // the long threads, which lie on the edge until it opens
       const ends = [];
-      c.lineWidth = 0.5; c.globalAlpha = 0.135;
+      c.lineWidth = 0.5; c.globalAlpha = 0.09;
       for (const o of threads) {
         const bow = o.bow + 0.012 * Math.sin(t * 0.19 + o.p);
         c.beginPath(); let last;
@@ -153,22 +153,22 @@
       c.globalAlpha = 1; c.globalCompositeOperation = "source-in"; c.drawImage(sheen, 0, 0, S, S); c.globalCompositeOperation = "source-over";
       threads.forEach((o, n) => {
         const [x, y, k] = ends[n]; if (!o.r || k < 0.02) return;
-        c.globalAlpha = k * (0.6 + 0.2 * Math.sin(t * 0.45 + o.p)); c.drawImage(lights[o.h], x - o.r, y - o.r, o.r * 2, o.r * 2);
+        c.globalAlpha = k * (0.38 + 0.14 * Math.sin(t * 0.45 + o.p)); c.drawImage(lights[o.h], x - o.r, y - o.r, o.r * 2, o.r * 2);
       });
       let tone = -1;
       for (const o of dust) {
-        const g = ease((read - o.wait) / 0.38), z = (o.z + t * 0.022) % 1;
+        const g = ease((read - o.wait) / 0.38), z = (o.z + t * 0.014) % 1;
         const home = o.edge ? 1 + breath(o.turn) + o.out + 0.01 * Math.sin(t * o.v + o.p) : wide(z), lit = o.edge ? 1 : seen(z);
         const a = (o.turn + t * o.go + (1 - g) * o.swirl) * TAU + (o.edge ? 0 : 0.8 * z), far = o.far + 0.02 * Math.sin(t * o.v * 0.7 + o.p);
         const [x, y] = inside(a, far + (home - far) * g);
         if (o.tone !== tone) c.fillStyle = `rgb(${tones[tone = o.tone]})`;
-        c.globalAlpha = (0.2 + (0.72 * lit - 0.2) * g) * (0.72 + 0.28 * Math.sin(t * o.v * 1.6 + o.p));
+        c.globalAlpha = (0.14 + (0.42 * lit - 0.14) * g) * (0.72 + 0.28 * Math.sin(t * o.v * 1.6 + o.p));
         c.beginPath(); c.arc(x, y, o.r, 0, TAU); c.fill();
       }
       hubs.forEach((turn, i) => {
         const [x, y, k] = spot(turn, 0); if (k < 0.02) return;
-        const glow = 11 + Math.sin(t * 0.4 + i * 2); c.globalAlpha = 0.5 * k; c.drawImage(lights[i], x - glow, y - glow, glow * 2, glow * 2);
-        c.globalAlpha = 0.75 * k; c.drawImage(lights[i], x - 4, y - 4, 8, 8);
+        const glow = 11 + Math.sin(t * 0.4 + i * 2); c.globalAlpha = 0.26 * k; c.drawImage(lights[i], x - glow, y - glow, glow * 2, glow * 2);
+        c.globalAlpha = 0.42 * k; c.drawImage(lights[i], x - 3.5, y - 3.5, 7, 7);
       });
     });
   }

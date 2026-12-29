@@ -240,3 +240,19 @@ if (collab) {
     }
   });
 }
+
+// Our story: the words scroll inside the bubble. The line under them moves on a little, and at the end leads to the founder.
+const storyBody = document.getElementById("story-body");
+if (storyBody) {
+  const more = document.getElementById("story-more"), words = more.querySelector("b");
+  const calm = () => (window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth");
+  const atEnd = () => storyBody.scrollTop + storyBody.clientHeight > storyBody.scrollHeight - 40;
+  const check = () => { const say = atEnd() ? "Meet the founder" : "Scroll to keep reading"; if (words.textContent !== say) words.textContent = say; };
+  storyBody.addEventListener("scroll", check, { passive: true });
+  addEventListener("resize", check);
+  more.addEventListener("click", () => {
+    if (atEnd()) document.getElementById("about").scrollIntoView({ behavior: calm(), block: "start" });
+    else storyBody.scrollBy({ top: storyBody.clientHeight * 0.6, behavior: calm() });
+  });
+  check();
+}

@@ -694,13 +694,15 @@ h3.cap { font-size: var(--t-title-s); letter-spacing: .16em; }
 @media (max-width: 760px) {
   .story { padding: 48px 14px 96px; }
   .story__text h1 { font-size: 30px; }
-  .bubble { width: 100%; max-width: 560px; aspect-ratio: auto; height: clamp(500px, 74vh, 640px); margin-top: 28px; border-radius: 50% / 40%; }
-  .bubble__glints path { d: path('M6.3 27.3 A46.5 37.2 0 0 1 25.4 8.5'); stroke-width: 3px; }
-  .bubble__glints path + path { d: path('M93.7 72.7 A46.5 37.2 0 0 1 79.9 88.5'); }
-  .bubble .story__body { inset: 12% 9% 14%; padding: 34px 8px 60px; }
-  .bubble .story__body p { font-size: 17px; line-height: 1.6; margin-bottom: 20px; }
-  .bubble .story__body p:first-child { font-size: 19px; }
-  .bubble .story__body p.story__line { font-size: 25px; }
+  .bubble { width: min(calc(100vw - 12px), 560px); margin: 26px 0 0 50%; left: 0; translate: -50% 0; }
+  .bubble__glints path { d: path('M6.8 34.3 A46 46 0 0 1 23.6 12.3'); stroke-width: 3px; }
+  .bubble__glints path + path { d: path('M93.2 65.7 A46 46 0 0 1 79.6 85.2'); }
+  .bubble .story__body { inset: 14% 12.5% 18%; padding: 28px 4px 48px;
+    -webkit-mask-image: linear-gradient(transparent, #000 30px, #000 calc(100% - 44px), transparent); mask-image: linear-gradient(transparent, #000 30px, #000 calc(100% - 44px), transparent); }
+  .bubble .story__body p { font-size: 16px; line-height: 1.55; margin-bottom: 18px; }
+  .bubble .story__body p:first-child { font-size: 17px; line-height: 1.5; margin-bottom: 18px; }
+  .bubble .story__body p.story__line { font-size: 24px; margin-top: 26px; }
+  .bubble__more { bottom: 6%; font-size: 13px; }
 }
 @media (prefers-reduced-motion: reduce) { .bubble__more span { animation: none; } }
 @media (prefers-contrast: more), (prefers-reduced-transparency: reduce) { .bubble { background: #04141f; backdrop-filter: none; -webkit-backdrop-filter: none; } }

@@ -438,11 +438,6 @@ h3.cap { font-size: clamp(15px, 1.6vw, 19px); letter-spacing: .22em; line-height
     url("images/story-ocean.jpg") center top / 100% 100% no-repeat,
     var(--sea);
 }
-.story__gauge { position: absolute; left: 72px; top: 120px; bottom: 180px; margin: 0; padding: 0; list-style: none; border-left: 1px solid rgba(168,214,214,.35); display: flex; flex-direction: column; justify-content: space-between; }
-.story__gauge li { position: relative; padding-left: 18px; line-height: 1.2; }
-.story__gauge li::before { content: ""; position: absolute; left: 0; top: 7px; width: 10px; height: 1px; background: rgba(168,214,214,.6); }
-.story__gauge b { display: block; font-weight: 500; font-size: 11px; letter-spacing: .1em; color: var(--accent); }
-.story__gauge i { font-family: var(--serif); font-size: 16px; color: rgba(255,255,255,.7); }
 .story__creature { position: absolute; mix-blend-mode: screen; pointer-events: none; animation: story-drift 9s ease-in-out infinite alternate; }
 .story__creature--jelly { right: 9%; top: 22%; width: 150px; }
 .story__creature--seahorse { right: 11%; top: 52%; width: 90px; animation-delay: -3s; }
@@ -457,7 +452,7 @@ h3.cap { font-size: clamp(15px, 1.6vw, 19px); letter-spacing: .22em; line-height
 .story__welcome { font-size: 40px; margin-top: 72px; }
 .story__question { font-family: var(--serif); font-weight: 300; font-size: 28px; line-height: 1.3; color: rgba(255,255,255,.8); margin-top: 14px; }
 .story__buttons { margin-top: 40px; }
-@media (max-width: 1180px) { .story__gauge, .story__creature { display: none; } }
+@media (max-width: 1180px) { .story__creature { display: none; } }
 @media (max-width: 760px) {
   .story { padding: 72px 20px 120px; }
   .story__text h1 { font-size: 40px; }
@@ -529,7 +524,7 @@ h3.cap { font-size: clamp(15px, 1.6vw, 19px); letter-spacing: .22em; line-height
 
 body { font-size: var(--t-text); }
 .eyebrow, .about__card p.eyebrow, .step__card p.eyebrow, .policy p.eyebrow, .button, button.button, .button--small,
-.paper__label, .beta__tag, .soon, .story__gauge b { font-size: var(--t-label); }
+.paper__label, .beta__tag, .soon { font-size: var(--t-label); }
 .button, button.button { letter-spacing: .13em; }
 .eyebrow, .paper__label, .soon { letter-spacing: .15em; }
 
@@ -537,7 +532,6 @@ body { font-size: var(--t-text); }
 .footer__links a, .signup__label, .signup__hint, .signup__error, .file__button, .file__name, .policy p.note, .policy p.draft-flag,
 .draft-flag { font-size: var(--t-small); }
 .nav__link { font-size: 18px; }
-.story__gauge i { font-size: 18px; }
 
 .about__card p, .policy p, .faq details p, .step__card p, .card p, .science p, .dose p, .beta, .signup__lead { font-size: var(--t-text); line-height: 1.5; }
 .section__head p, .artists p, .hero__sub, .phononaut p, .statement p.statement__small { font-size: var(--t-lead); line-height: 1.45; }
@@ -662,48 +656,41 @@ h3.cap { font-size: var(--t-title-s); letter-spacing: .16em; }
 @media (max-width: 1000px) { .voices__fish { top: auto; bottom: 0; width: 190px; } }
 @media (max-width: 640px) { .voices__deck { padding-bottom: 120px; } .voices__fish { bottom: 20px; left: 50%; margin-left: -85px; width: 170px; } }
 
-/* Our story in a glass bubble, like the app's: a little at a time, scrolled inside the glass */
-.story { padding: 84px 24px 130px; }
-.story__text { max-width: 760px; text-align: center; }
-.story__text h1 { font-size: 46px; margin: 14px 0 0; }
-.bubble { position: relative; width: min(720px, 100%, max(540px, 100vh - 130px)); aspect-ratio: 1; margin: 40px auto 0; border-radius: 50%;
-  background: radial-gradient(closest-side, rgba(1,12,21,.93) 0%, rgba(1,13,22,.92) 70%, rgba(11,33,50,.9) 82%, rgba(26,56,81,.88) 93%, rgba(33,66,94,.86) 100%);
-  backdrop-filter: blur(9px); -webkit-backdrop-filter: blur(9px);
-  box-shadow: 0 30px 70px -20px rgba(0,8,14,.7); }
-.bubble::before { content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1.25px; pointer-events: none;
-  background: linear-gradient(150deg, rgba(226,246,255,.95), rgba(150,205,225,.55) 30%, rgba(168,146,216,.7) 58%, rgba(206,140,161,.6) 74%, rgba(190,236,246,.9));
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; }
-.bubble__glints { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; fill: none; stroke: rgba(222,242,250,.42); stroke-linecap: round; }
-.bubble__glints path { stroke-width: 4px; vector-effect: non-scaling-stroke; }
-.bubble__glints path + path { stroke-width: 3px; opacity: .65; }
-.bubble__glints ellipse { fill: rgba(228,238,242,.85); stroke: none; }
-.bubble .story__body { position: absolute; inset: 13% 16% 15%; margin: 0; padding: 34px 10px 60px; display: block; overflow-y: auto; border-radius: 24px;
-  scrollbar-width: thin; scrollbar-color: rgba(168,214,214,.4) transparent;
-  -webkit-mask-image: linear-gradient(transparent, #000 44px, #000 calc(100% - 64px), transparent); mask-image: linear-gradient(transparent, #000 44px, #000 calc(100% - 64px), transparent); }
-.bubble .story__body:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.bubble .story__body p { font-size: 19px; line-height: 1.65; margin: 0 0 24px; }
-.bubble .story__body p:first-child { font-size: 22px; line-height: 1.5; margin-bottom: 26px; }
-.bubble .story__body p.story__line { font-size: 30px; margin: 34px 0 6px; }
-.bubble__more { position: absolute; left: 50%; bottom: 5.5%; transform: translateX(-50%); padding: 10px 14px; border: 0; background: none; cursor: pointer; white-space: nowrap;
-  font: 500 14px/1.2 var(--sans); letter-spacing: .02em; color: var(--accent); transition: opacity .4s ease; }
-.bubble__more span { display: inline-block; margin-left: 4px; animation: more-down 2.4s ease-in-out infinite; }
-.bubble__more:focus-visible { outline: 2px solid var(--accent); border-radius: 999px; }
-.bubble__more.is-done { opacity: 0; visibility: hidden; transition: opacity .4s ease, visibility 0s .4s; }
-@keyframes more-down { 50% { transform: translateY(4px); } }
+/* Our story among the particles: loose at first, they gather into constellations as the story is read (motion.js).
+   Without movement, the story is simply a column of words over the ocean. */
+.story { padding: 84px 24px 130px; overflow: hidden; overflow: clip; }
+.story__text { max-width: 680px; text-align: center; }
+.story__text h1 { font-size: 60px; margin: 14px 0 0; }
+.passage p:not(.eyebrow) { font-family: var(--sans); font-weight: 400; font-size: 21px; line-height: 1.65; color: #f1f8f8; margin: 0 0 24px; text-wrap: pretty; }
+.passage p.story__line { font-family: var(--serif); font-style: italic; font-weight: 300; font-size: 36px; line-height: 1.3; color: var(--white); margin-top: 34px; }
+.passage--title { margin-bottom: 48px; }
 .story__buttons { justify-content: center; }
 .story__welcome { margin-top: 64px; }
+.story--alive { padding-top: 0; }
+.story--alive .story__ocean { background:
+  linear-gradient(to bottom, rgba(0,8,13,.5), rgba(0,8,13,.25) 60vh, rgba(0,12,20,.2) 300vh, #061c2a 540vh, var(--sea)),
+  url("images/story-ocean.jpg") center top / 100% 560vh no-repeat, var(--sea); }
+.story--alive .story__text { max-width: none; margin: 0 -24px; }
+.story--alive .sky { height: calc(100vh + var(--steps) * 70vh); }
+.sky__stage { position: relative; }
+.story--alive .sky__stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
+.sky__stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.story--alive .passage { position: absolute; left: 50%; top: calc(50% + 28px); width: min(600px, 100% - 56px); margin: 0; transform: translate(-50%, calc(-50% + 14px));
+  opacity: 0; pointer-events: none; transition: opacity .35s ease, transform .35s ease; }
+.story--alive .passage.is-here { opacity: 1; pointer-events: auto; transform: translate(-50%, -50%); transition: opacity .8s ease .25s, transform .9s ease .25s; }
+.story--alive .passage p:last-child { margin-bottom: 0; }
+.sky__more { position: absolute; left: 50%; bottom: 26px; transform: translateX(-50%); padding: 10px 16px; border: 0; background: none; cursor: pointer; white-space: nowrap;
+  font: 500 14px/1.2 var(--sans); letter-spacing: .02em; color: var(--accent); transition: opacity .4s ease; }
+.sky__more span { display: inline-block; margin-left: 4px; animation: more-down 2.4s ease-in-out infinite; }
+.sky__more:focus-visible { outline: 2px solid var(--accent); border-radius: 999px; }
+.sky__more.is-done { opacity: 0; visibility: hidden; transition: opacity .4s ease, visibility 0s .4s; }
+@keyframes more-down { 50% { transform: translateY(4px); } }
 @media (max-width: 760px) {
-  .story { padding: 48px 14px 96px; }
-  .story__text h1 { font-size: 30px; }
-  .bubble { width: min(calc(100vw - 12px), 560px); margin: 26px 0 0 50%; left: 0; translate: -50% 0; }
-  .bubble__glints path { stroke-width: 2.5px; }
-  .bubble__glints path + path { stroke-width: 2px; }
-  .bubble .story__body { inset: 14% 14% 18%; padding: 28px 4px 48px;
-    -webkit-mask-image: linear-gradient(transparent, #000 30px, #000 calc(100% - 44px), transparent); mask-image: linear-gradient(transparent, #000 30px, #000 calc(100% - 44px), transparent); }
-  .bubble .story__body p { font-size: 16px; line-height: 1.55; margin-bottom: 18px; }
-  .bubble .story__body p:first-child { font-size: 17px; line-height: 1.5; margin-bottom: 18px; }
-  .bubble .story__body p.story__line { font-size: 24px; margin-top: 26px; }
-  .bubble__more { bottom: 6%; font-size: 13px; }
+  .story { padding: 56px 20px 96px; }
+  .story--alive { padding-top: 0; }
+  .story--alive .story__text { margin: 0 -20px; }
+  .story__text h1 { font-size: 38px; }
+  .passage p:not(.eyebrow) { font-size: 18px; line-height: 1.6; margin-bottom: 20px; }
+  .passage p.story__line { font-size: 29px; }
 }
-@media (prefers-reduced-motion: reduce) { .bubble__more span { animation: none; } }
-@media (prefers-contrast: more), (prefers-reduced-transparency: reduce) { .bubble { background: #04141f; backdrop-filter: none; -webkit-backdrop-filter: none; } }
+@media (max-height: 560px) { .passage p:not(.eyebrow) { font-size: 16px; line-height: 1.5; margin-bottom: 12px; } }

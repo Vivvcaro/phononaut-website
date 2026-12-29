@@ -61,7 +61,7 @@
     sg.fillStyle = sf; sg.fillRect(0, 0, 256, 256);
     // on a slow phone or computer it draws a little less (0 is everything, 2 the least), so that it stays smooth
     let light1 = 0, counted = 0, since = 0, last1 = 0;
-    const ripples = 14;
+    const ripples = 17;
     // the particles: loose in the water at first, they swirl in and gather on the edge and along the tunnel
     const round = innerWidth < 760 ? 300 : 600;
     const dust = Array.from({ length: ripples * round }, (_, n) => {
@@ -88,7 +88,7 @@
         sheet.addEventListener("webglcontextlost", () => { gl = null; sheet.style.display = "none"; });
       } else gl = null;
     }
-    let D = 0, S = 0, read = 0, gone = 0, now = 0, told = -1, fine = dpr, px = 0, py = 0, tx = 0, ty = 0, press = 0, held = 0, leanX = 0, leanY = 0;
+    let D = 0, S = 0, read = 0, gone = 0, now = 0, told = -1, fine = dpr, px = 0, py = 0, tx = 0, ty = 0, press = 0, held = 0, leanX = 0, leanY = 0, spin = 0;
     const size = () => { D = bubble.clientWidth; S = D * 1.7; fine = Math.min(dpr, [D > 420 ? 1.5 : 2, 1.15, 0.9][light1]); canvas.width = canvas.height = S * fine; if (gl) { sheet.width = sheet.height = S * Math.min(dpr, 2); gl.viewport(0, 0, sheet.width, sheet.height); } };
     size(); new ResizeObserver(size).observe(bubble);
     // how loose the silk is at a place on the edge, and how far out one thread lies there
@@ -132,7 +132,8 @@
       const toX = held ? Math.max(-1, Math.min(1, (tx - S / 2) / D)) * 0.2 : 0.13 * Math.sin(t * 0.21), toY = held ? Math.max(-1, Math.min(1, (ty - S / 2) / D)) * 0.2 : 0.1 * Math.cos(t * 0.17);
       leanX += (toX - leanX) * Math.min(1, dt); leanY += (toY - leanY) * Math.min(1, dt);
       // the tunnel: soft rings that come slowly out of the distance, each turned a little from the last
-      const end = ease((read - 0.62) / 0.36), lines = 1 - end, depth = ease((read - 0.08) / 0.6) * lines;
+      const end = ease((read - 0.62) / 0.36), lines = 1 - end; spin += dt * lines; // at the end nothing turns any more
+      const depth = ease((read - 0.08) / 0.6) * lines;
       if (depth > 0.01) {
         for (let n = 0; n < rings; n += light1 ? 2 : 1) {
           const z = (n / rings + t * 0.014) % 1, q = wide(z), light = seen(z) * depth;
@@ -190,15 +191,17 @@
         const o = dust[n];
         const g = ease((read - o.wait) / 0.38), z = (o.z + t * 0.014) % 1;
         const home = o.edge ? 1 + breath(o.turn) + o.out + 0.01 * Math.sin(t * o.v + o.p) : wide(z), lit = o.edge ? 1 : seen(z);
-        const a = (o.turn + t * o.go + (1 - g) * o.swirl) * TAU + (o.edge ? 0 : 0.8 * z), far = o.far + 0.02 * Math.sin(t * o.v * 0.7 + o.p);
-        // the ripple this particle settles on, brightest near the bubble and dying away as it spreads
-        const w = (o.ring / ripples + t * 0.012) % 1, e = ease(end * 1.35 - 0.35 * o.wait / 0.62);
-        const wave = 0.84 + 0.8 * w + o.off + 0.008 * Math.sin(3 * a + w * 8 + t * 0.2) + 0.006 * Math.sin(5 * a - w * 11 - t * 0.15);
+        const e = ease(end * 1.35 - 0.35 * o.wait / 0.62), a = (o.turn + spin * o.go + (1 - g) * o.swirl) * TAU + (o.edge ? 0 : 0.8 * z * (1 - e)), far = o.far + 0.02 * Math.sin(t * o.v * 0.7 + o.p);
+        // the ripple this particle settles on: born on the inside, each dot at its own moment, it drifts straight outwards and dies away
+        const w = (o.ring / ripples + t * 0.016) % 1, born = ease((w - o.wait * 0.22) / 0.13);
+        const wave = 0.7 + 0.94 * w + o.off + 0.008 * Math.sin(3 * a + o.ring * 1.9) + 0.006 * Math.sin(5 * a - o.ring * 2.7);
         const now1 = far + (home - far) * g, [x, y] = inside(a, now1 + (wave - now1) * e);
         if (!gl && o.tone !== tone) c.fillStyle = `rgb(${tones[tone = o.tone]})`;
-        const before = (0.14 + (0.42 * lit - 0.14) * g) * (o.late ? 0.55 : 0.9), after = 0.66 * Math.min(1, w * 7) * (1 - w) ** 1.1;
-        const lit1 = (before + (after - before) * e) * (0.72 + 0.28 * Math.sin(t * o.v * 1.6 + o.p));
-        const d = o.r * (1.75 + 0.35 * e);
+        const before = (0.14 + (0.42 * lit - 0.14) * g) * (o.late ? 0.55 : 0.9), after = 0.68 * born * (1 - w) ** 1.1;
+        // they grow faint round the small words at the bottom of the bubble, which stay easy to read
+        const quiet = 1 - 0.9 * e * ease(1.7 - Math.hypot((x - S / 2) / 88, (y - S / 2 - D * 0.427) / 17));
+        const lit1 = (before + (after - before) * e) * quiet * (0.72 + 0.28 * Math.sin(t * o.v * 1.6 + o.p));
+        const d = o.r * (1.75 + 0.35 * e) * (1 - 0.5 * e * (1 - born));
         if (gl) { const f = n * 5; each5[f] = x; each5[f + 1] = y; each5[f + 2] = (d * 1.9 + 0.6) * Math.min(dpr, 2); each5[f + 3] = Math.min(1, lit1 * 1.35); each5[f + 4] = o.tone; continue; }
         c.globalAlpha = lit1; c.fillRect(x - d / 2, y - d / 2, d, d);
       }

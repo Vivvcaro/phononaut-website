@@ -240,3 +240,17 @@ if (collab) {
     }
   });
 }
+
+// Our story: the words scroll inside the bubble; the line under them moves on a little, and goes at the end.
+const storyBody = document.getElementById("story-body");
+if (storyBody) {
+  const more = document.getElementById("story-more");
+  const check = () => more.classList.toggle("is-done", storyBody.scrollTop + storyBody.clientHeight > storyBody.scrollHeight - 40);
+  storyBody.addEventListener("scroll", check, { passive: true });
+  addEventListener("resize", check);
+  more.addEventListener("click", () => {
+    const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    storyBody.scrollBy({ top: storyBody.clientHeight * 0.65, behavior: calm ? "auto" : "smooth" });
+  });
+  check();
+}

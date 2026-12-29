@@ -661,3 +661,46 @@ h3.cap { font-size: var(--t-title-s); letter-spacing: .16em; }
 .voices__swim { position: absolute; left: 0; top: 0; pointer-events: none; will-change: transform; }
 @media (max-width: 1000px) { .voices__fish { top: auto; bottom: 0; width: 190px; } }
 @media (max-width: 640px) { .voices__deck { padding-bottom: 120px; } .voices__fish { bottom: 20px; left: 50%; margin-left: -85px; width: 170px; } }
+
+/* Our story in a glass bubble, like the app's: a little at a time, scrolled inside the glass */
+.story { padding: 84px 24px 130px; }
+.story__text { max-width: 760px; text-align: center; }
+.story__text h1 { font-size: 46px; margin: 14px 0 0; }
+.bubble { position: relative; width: min(720px, 100%, max(540px, 100vh - 130px)); aspect-ratio: 1; margin: 40px auto 0; border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(2,14,23,.82) 0%, rgba(2,16,26,.8) 74%, rgba(24,62,92,.66) 92%, rgba(74,124,160,.5) 100%);
+  backdrop-filter: blur(9px); -webkit-backdrop-filter: blur(9px);
+  box-shadow: inset 0 0 46px rgba(120,180,220,.26), 0 30px 70px -20px rgba(0,8,14,.7); }
+.bubble::before { content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1.5px; pointer-events: none;
+  background: linear-gradient(150deg, rgba(226,246,255,.95), rgba(150,205,225,.55) 30%, rgba(168,146,216,.7) 58%, rgba(206,140,161,.6) 74%, rgba(190,236,246,.9));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; }
+.bubble__glints { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; fill: none; stroke: rgba(222,242,250,.42); stroke-linecap: round; }
+.bubble__glints path { stroke-width: 4px; vector-effect: non-scaling-stroke; }
+.bubble__glints path + path { stroke-width: 2.5px; opacity: .7; }
+.bubble .story__body { position: absolute; inset: 13% 16% 15%; margin: 0; padding: 34px 10px 60px; display: block; overflow-y: auto; border-radius: 24px;
+  scrollbar-width: thin; scrollbar-color: rgba(168,214,214,.4) transparent;
+  -webkit-mask-image: linear-gradient(transparent, #000 44px, #000 calc(100% - 64px), transparent); mask-image: linear-gradient(transparent, #000 44px, #000 calc(100% - 64px), transparent); }
+.bubble .story__body:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.bubble .story__body p { font-size: 19px; line-height: 1.65; margin: 0 0 24px; }
+.bubble .story__body p:first-child { font-size: 22px; line-height: 1.5; margin-bottom: 26px; }
+.bubble .story__body p.story__line { font-size: 30px; margin: 34px 0 6px; }
+.bubble__more { position: absolute; left: 50%; bottom: 5.5%; transform: translateX(-50%); padding: 10px 14px; border: 0; background: none; cursor: pointer; white-space: nowrap;
+  font: 500 14px/1.2 var(--sans); letter-spacing: .02em; color: var(--accent); transition: opacity .4s ease; }
+.bubble__more span { display: inline-block; margin-left: 4px; animation: more-down 2.4s ease-in-out infinite; }
+.bubble__more:focus-visible { outline: 2px solid var(--accent); border-radius: 999px; }
+.bubble__more.is-done { opacity: 0; visibility: hidden; transition: opacity .4s ease, visibility 0s .4s; }
+@keyframes more-down { 50% { transform: translateY(4px); } }
+.story__buttons { justify-content: center; }
+.story__welcome { margin-top: 64px; }
+@media (max-width: 760px) {
+  .story { padding: 48px 14px 96px; }
+  .story__text h1 { font-size: 30px; }
+  .bubble { width: 100%; max-width: 560px; aspect-ratio: auto; height: clamp(500px, 74vh, 640px); margin-top: 28px; border-radius: 50% / 40%; }
+  .bubble__glints path { d: path('M6.3 27.3 A46.5 37.2 0 0 1 25.4 8.5'); stroke-width: 3px; }
+  .bubble__glints path + path { d: path('M93.7 72.7 A46.5 37.2 0 0 1 79.9 88.5'); }
+  .bubble .story__body { inset: 12% 9% 14%; padding: 34px 8px 60px; }
+  .bubble .story__body p { font-size: 17px; line-height: 1.6; margin-bottom: 20px; }
+  .bubble .story__body p:first-child { font-size: 19px; }
+  .bubble .story__body p.story__line { font-size: 25px; }
+}
+@media (prefers-reduced-motion: reduce) { .bubble__more span { animation: none; } }
+@media (prefers-contrast: more), (prefers-reduced-transparency: reduce) { .bubble { background: #04141f; backdrop-filter: none; -webkit-backdrop-filter: none; } }

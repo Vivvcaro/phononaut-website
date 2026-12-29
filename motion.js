@@ -61,8 +61,35 @@
     sg.fillStyle = sf; sg.fillRect(0, 0, 256, 256);
     // on a slow phone or computer it draws a little less (0 is everything, 2 the least), so that it stays smooth
     let light1 = 0, counted = 0, since = 0, last1 = 0;
+    const ripples = 14;
+    // the particles: loose in the water at first, they swirl in and gather on the edge and along the tunnel
+    const round = innerWidth < 760 ? 300 : 600;
+    const dust = Array.from({ length: ripples * round }, (_, n) => {
+      const r = Math.random, edge = r() < 0.58;
+      return { edge, late: r() < 0.5, ring: n % ripples, off: (r() + r() - 1) * 0.013, turn: (Math.floor(n / ripples) + 0.7 * r()) / round, z: r(), out: (r() + r() + r() - 1.5) * 0.17, far: 1.04 + 0.6 * r(), swirl: (r() - 0.35) * 0.3, wait: r() * 0.62, tone: n % 6, r: 0.4 + 0.6 * r() ** 2, p: r() * TAU, v: 0.3 + 0.6 * r(), go: 0.002 + 0.003 * chance(n % ripples) };
+    }).sort((a, b) => a.tone - b.tone);
+    // the particles are drawn by the graphics chip where there is one, on a sheet of their own, as soft round dots
+    const sheet = document.createElement("canvas"); sheet.setAttribute("aria-hidden", "true"); bubble.insertBefore(sheet, words);
+    let gl = sheet.getContext("webgl", { alpha: true, premultipliedAlpha: true, antialias: false }), uSize = null;
+    const each5 = new Float32Array(dust.length * 5);
+    if (gl) {
+      const made = gl.createProgram(), add = (kind, text) => { const s = gl.createShader(kind); gl.shaderSource(s, text); gl.compileShader(s); gl.attachShader(made, s); };
+      add(gl.VERTEX_SHADER, `attribute vec4 a; attribute float tone; uniform float side; varying float lit; varying vec3 hue;
+        void main() { gl_Position = vec4(a.x / side * 2. - 1., 1. - a.y / side * 2., 0., 1.); gl_PointSize = a.z; lit = a.w;
+        hue = ${tones.slice(0, 5).map((o, i) => `tone < ${i}.5 ? vec3(${o.map((v) => (v / 255).toFixed(3))}) :`).join(" ")} vec3(${tones[5].map((v) => (v / 255).toFixed(3))}); }`);
+      add(gl.FRAGMENT_SHADER, `precision mediump float; varying float lit; varying vec3 hue;
+        void main() { float d = length(gl_PointCoord - .5) * 2.; float k = lit * exp(-d * d * 2.6) * (1. - smoothstep(.8, 1., d)); gl_FragColor = vec4(hue * k, k); }`);
+      gl.linkProgram(made);
+      if (gl.getProgramParameter(made, gl.LINK_STATUS)) {
+        gl.useProgram(made); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, each5.byteLength, gl.DYNAMIC_DRAW);
+        const at = gl.getAttribLocation(made, "a"), hue = gl.getAttribLocation(made, "tone");
+        gl.enableVertexAttribArray(at); gl.vertexAttribPointer(at, 4, gl.FLOAT, false, 20, 0); gl.enableVertexAttribArray(hue); gl.vertexAttribPointer(hue, 1, gl.FLOAT, false, 20, 16);
+        gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); uSize = gl.getUniformLocation(made, "side");
+        sheet.addEventListener("webglcontextlost", () => { gl = null; sheet.style.display = "none"; });
+      } else gl = null;
+    }
     let D = 0, S = 0, read = 0, gone = 0, now = 0, told = -1, fine = dpr, px = 0, py = 0, tx = 0, ty = 0, press = 0, held = 0, leanX = 0, leanY = 0;
-    const size = () => { D = bubble.clientWidth; S = D * 1.7; fine = Math.min(dpr, [D > 420 ? 1.5 : 2, 1.15, 0.9][light1]); canvas.width = canvas.height = S * fine; };
+    const size = () => { D = bubble.clientWidth; S = D * 1.7; fine = Math.min(dpr, [D > 420 ? 1.5 : 2, 1.15, 0.9][light1]); canvas.width = canvas.height = S * fine; if (gl) { sheet.width = sheet.height = S * Math.min(dpr, 2); gl.viewport(0, 0, sheet.width, sheet.height); } };
     size(); new ResizeObserver(size).observe(bubble);
     // how loose the silk is at a place on the edge, and how far out one thread lies there
     const loose = (turn) => { const seam = ease(turn / 0.08), whole = ease((gone - 1) / 0.25); return ease((gone - turn) / 0.25) * (seam + (1 - seam) * whole); };
@@ -87,13 +114,6 @@
     // faint where the words are, and gone at both ends
     const seen = (z) => { const q = wide(z); return Math.sin(z * Math.PI) ** 0.8 * (0.3 + 0.7 * ease((q - 0.66) / 0.24)); };
     const rings = 20, runs = innerWidth < 760 ? 30 : 44;
-    const ripples = 11;
-    // the particles: loose in the water at first, they swirl in and gather on the edge and along the tunnel
-    const round = innerWidth < 760 ? 170 : 330;
-    const dust = Array.from({ length: ripples * round }, (_, n) => {
-      const r = Math.random, edge = r() < 0.58;
-      return { edge, late: r() < 0.5, ring: n % ripples, off: (r() + r() - 1) * 0.009, turn: (Math.floor(n / ripples) + 0.7 * r()) / round, z: r(), out: (r() + r() + r() - 1.5) * 0.17, far: 1.04 + 0.6 * r(), swirl: (r() - 0.35) * 0.3, wait: r() * 0.62, tone: n % 6, r: 0.4 + 0.6 * r() ** 2, p: r() * TAU, v: 0.3 + 0.6 * r(), go: 0.002 + 0.003 * chance(n % ripples) };
-    }).sort((a, b) => a.tone - b.tone);
     const spot = (turn, out) => {
       const w = turn - Math.floor(turn), k = loose(w), a = turn * TAU - Math.PI / 2, q = (D / 2 - 2) * (1 + k * (breath(turn) + out));
       return [...part(S / 2 + q * Math.cos(a), S / 2 + q * Math.sin(a)), k];
@@ -166,7 +186,8 @@
         c.globalAlpha = lines * k * (0.38 + 0.14 * Math.sin(t * 0.45 + o.p)); c.drawImage(lights[o.h], x - o.r, y - o.r, o.r * 2, o.r * 2);
       });
       let tone = -1;
-      for (const o of dust) {
+      for (let n = 0; n < dust.length; n += gl ? 1 : skip) {
+        const o = dust[n];
         const g = ease((read - o.wait) / 0.38), z = (o.z + t * 0.014) % 1;
         const home = o.edge ? 1 + breath(o.turn) + o.out + 0.01 * Math.sin(t * o.v + o.p) : wide(z), lit = o.edge ? 1 : seen(z);
         const a = (o.turn + t * o.go + (1 - g) * o.swirl) * TAU + (o.edge ? 0 : 0.8 * z), far = o.far + 0.02 * Math.sin(t * o.v * 0.7 + o.p);
@@ -174,11 +195,14 @@
         const w = (o.ring / ripples + t * 0.012) % 1, e = ease(end * 1.35 - 0.35 * o.wait / 0.62);
         const wave = 0.84 + 0.8 * w + o.off + 0.008 * Math.sin(3 * a + w * 8 + t * 0.2) + 0.006 * Math.sin(5 * a - w * 11 - t * 0.15);
         const now1 = far + (home - far) * g, [x, y] = inside(a, now1 + (wave - now1) * e);
-        if (o.tone !== tone) c.fillStyle = `rgb(${tones[tone = o.tone]})`;
-        const before = (0.14 + (0.42 * lit - 0.14) * g) * (o.late ? 0.35 : 1), after = 0.66 * Math.min(1, w * 7) * (1 - w) ** 1.1;
-        c.globalAlpha = (before + (after - before) * e) * (0.72 + 0.28 * Math.sin(t * o.v * 1.6 + o.p));
-        const d = o.r * (1.75 + 0.35 * e); c.fillRect(x - d / 2, y - d / 2, d, d);
+        if (!gl && o.tone !== tone) c.fillStyle = `rgb(${tones[tone = o.tone]})`;
+        const before = (0.14 + (0.42 * lit - 0.14) * g) * (o.late ? 0.55 : 0.9), after = 0.66 * Math.min(1, w * 7) * (1 - w) ** 1.1;
+        const lit1 = (before + (after - before) * e) * (0.72 + 0.28 * Math.sin(t * o.v * 1.6 + o.p));
+        const d = o.r * (1.75 + 0.35 * e);
+        if (gl) { const f = n * 5; each5[f] = x; each5[f + 1] = y; each5[f + 2] = (d * 1.9 + 0.6) * Math.min(dpr, 2); each5[f + 3] = Math.min(1, lit1 * 1.35); each5[f + 4] = o.tone; continue; }
+        c.globalAlpha = lit1; c.fillRect(x - d / 2, y - d / 2, d, d);
       }
+      if (gl) { gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.uniform1f(uSize, S); gl.bufferSubData(gl.ARRAY_BUFFER, 0, each5); gl.drawArrays(gl.POINTS, 0, dust.length); }
       if (silk) hubs.forEach((turn, i) => {
         const [x, y, k] = spot(turn, 0); if (k < 0.02) return;
         const glow = 11 + Math.sin(t * 0.4 + i * 2); c.globalAlpha = 0.26 * k * lines; c.drawImage(lights[i], x - glow, y - glow, glow * 2, glow * 2);

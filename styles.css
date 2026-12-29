@@ -660,7 +660,7 @@ h3.cap { font-size: var(--t-title-s); letter-spacing: .16em; }
   background: linear-gradient(150deg, rgba(226,246,255,.95), rgba(150,205,225,.55) 30%, rgba(168,146,216,.7) 58%, rgba(206,140,161,.6) 74%, rgba(190,236,246,.9));
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; }
 .bubble--alive .bubble__glass::before { display: none; }
-.bubble canvas { position: absolute; left: -20%; top: -20%; width: 140%; height: 140%; pointer-events: none; }
+.bubble canvas { position: absolute; left: -35%; top: -35%; width: 170%; height: 170%; pointer-events: none; }
 .bubble__glints { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; fill: none; stroke: rgba(226,240,248,.3); stroke-linecap: round; filter: blur(1.6px); opacity: calc(1 - var(--read) * 1.6); }
 .bubble__glints path { stroke-width: 3px; vector-effect: non-scaling-stroke; }
 .bubble__glints path + path { stroke-width: 2.25px; opacity: .65; }

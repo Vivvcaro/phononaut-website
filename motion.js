@@ -30,7 +30,9 @@
 
   // ---------- Our story: the bubble's edge opens like silk into the communal constellation, as the story is read ----------
   // The edge is a bundle of hair-fine threads. From the top, and round clockwise, they loosen into long curves that sweep
-  // round the bubble from six quiet lights, each ending in a tiny dot, so that by the last line only the soft web is left.
+  // round the bubble from six quiet lights, some ending in a tiny dot, and a tunnel of
+  // silk opens through them, flowing slowly outwards. Lots of tiny particles come together into it.
+  // The silk and the particles part softly round the pointer, and the tunnel leans to it.
   const bubble = document.getElementById("story-bubble");
   if (bubble) {
     const words = document.getElementById("story-body"), canvas = document.createElement("canvas"), c = canvas.getContext("2d");
@@ -56,15 +58,40 @@
     sf.addColorStop(0, `rgba(${pale},.8)`); sf.addColorStop(1, `rgba(${pale},.8)`);
     hubs.forEach((h, i) => { sf.addColorStop(h, `rgba(${tones[i]},.72)`); if (i < 5) sf.addColorStop((h + hubs[i + 1]) / 2, `rgba(${pale},${i % 2 ? 0.8 : 0.5})`); });
     sg.fillStyle = sf; sg.fillRect(0, 0, 256, 256);
-    let D = 0, S = 0, read = 0, gone = 0, now = 0, told = -1, fine = dpr;
-    const size = () => { D = bubble.clientWidth; S = D * 1.4; fine = Math.min(dpr, D > 420 ? 1.5 : 2); canvas.width = canvas.height = S * fine; };
+    let D = 0, S = 0, read = 0, gone = 0, now = 0, told = -1, fine = dpr, px = 0, py = 0, tx = 0, ty = 0, press = 0, held = 0, leanX = 0, leanY = 0;
+    const size = () => { D = bubble.clientWidth; S = D * 1.7; fine = Math.min(dpr, D > 420 ? 1.5 : 2); canvas.width = canvas.height = S * fine; };
     size(); new ResizeObserver(size).observe(bubble);
     // how loose the silk is at a place on the edge, and how far out one thread lies there
     const loose = (turn) => { const seam = ease(turn / 0.08), whole = ease((gone - 1) / 0.25); return ease((gone - turn) / 0.25) * (seam + (1 - seam) * whole); };
     const breath = (turn) => 0.009 * Math.sin(turn * TAU * 2 + now * 0.13) + 0.006 * Math.sin(turn * TAU * 3 - now * 0.09);
+    // the pointer, over the bubble and the water round it
+    const water = bubble.closest(".story") || bubble;
+    const point = (e) => { const r = canvas.getBoundingClientRect(); tx = (e.clientX - r.left) / r.width * S; ty = (e.clientY - r.top) / r.height * S; if (!held && press < 0.05) { px = tx; py = ty; } held = 1; };
+    const leave = () => { held = 0; };
+    water.addEventListener("pointermove", point, { passive: true }); water.addEventListener("pointerdown", point, { passive: true });
+    ["pointerleave", "pointercancel"].forEach((n) => water.addEventListener(n, leave));
+    water.addEventListener("pointerup", (e) => { if (e.pointerType !== "mouse") leave(); });
+    const part = (x, y) => {
+      if (press < 0.01) return [x, y];
+      const ax = x - px, ay = y - py, reach = D * 0.27, near = (ax * ax + ay * ay) / (reach * reach);
+      if (near >= 1) return [x, y];
+      const f = (1 - near) ** 2 * press * D * 0.075 / Math.sqrt(ax * ax + ay * ay + D * D * 0.0016);
+      return [x + ax * f, y + ay * f];
+    };
+    // a place in the tunnel: how far out it is, and where that lies once the tunnel leans
+    const inside = (a, q) => part(S / 2 + D / 2 * (q * Math.cos(a) + (1 - q) * leanX), S / 2 + D / 2 * (q * Math.sin(a) + (1 - q) * leanY));
+    const wide = (z) => 0.4 * 3.75 ** z;
+    // faint where the words are, and gone at both ends
+    const seen = (z) => { const q = wide(z); return Math.sin(z * Math.PI) ** 0.8 * (0.3 + 0.7 * ease((q - 0.66) / 0.24)); };
+    const rings = 20, runs = innerWidth < 760 ? 30 : 44;
+    // the particles: loose in the water at first, they swirl in and gather on the edge and along the tunnel
+    const dust = Array.from({ length: innerWidth < 760 ? 750 : 1700 }, (_, n) => {
+      const r = Math.random, edge = r() < 0.58;
+      return { edge, turn: r(), z: r(), out: (r() + r() + r() - 1.5) * 0.17, far: 1.04 + 0.6 * r(), swirl: (r() - 0.35) * 0.3, wait: r() * 0.62, tone: n % 6, r: 0.45 + 0.75 * r() ** 2, p: r() * TAU, v: 0.3 + 0.6 * r(), go: 0.002 + 0.004 * r() };
+    }).sort((a, b) => a.tone - b.tone);
     const spot = (turn, out) => {
       const w = turn - Math.floor(turn), k = loose(w), a = turn * TAU - Math.PI / 2, q = (D / 2 - 2) * (1 + k * (breath(turn) + out));
-      return [S / 2 + q * Math.cos(a), S / 2 + q * Math.sin(a), k];
+      return [...part(S / 2 + q * Math.cos(a), S / 2 + q * Math.sin(a)), k];
     };
     whileSeen(bubble, (t, dt) => {
       now = t;
@@ -73,6 +100,34 @@
       const tell = Math.round(ease(read) * 100) / 100; if (tell !== told) bubble.style.setProperty("--read", told = tell);
       c.setTransform(fine, 0, 0, fine, 0, 0); c.globalAlpha = 1; c.globalCompositeOperation = "source-over"; c.clearRect(0, 0, S, S);
       c.lineJoin = "round"; c.strokeStyle = "#fff";
+      press += (held - press) * Math.min(1, dt * 3); px += (tx - px) * Math.min(1, dt * 7); py += (ty - py) * Math.min(1, dt * 7);
+      const toX = held ? Math.max(-1, Math.min(1, (tx - S / 2) / D)) * 0.34 : 0.13 * Math.sin(t * 0.21), toY = held ? Math.max(-1, Math.min(1, (ty - S / 2) / D)) * 0.34 : 0.1 * Math.cos(t * 0.17);
+      leanX += (toX - leanX) * Math.min(1, dt * 1.6); leanY += (toY - leanY) * Math.min(1, dt * 1.6);
+      // the tunnel: soft rings that come slowly out of the distance, each turned a little from the last
+      const depth = ease((read - 0.08) / 0.72);
+      if (depth > 0.01) {
+        for (let n = 0; n < rings; n++) {
+          const z = (n / rings + t * 0.022) % 1, q = wide(z), light = seen(z) * depth;
+          for (let s = 0; s < 3; s++) {
+            c.beginPath();
+            for (let v = 0; v <= 60; v++) {
+              const a = v / 60 * TAU, w = q * (1 + 0.035 * Math.sin(2 * a + z * 7 + s * 0.5 + t * 0.12) + 0.02 * Math.sin(3 * a - z * 9 - s * 0.7));
+              c.lineTo(...inside(a, w));
+            }
+            c.globalAlpha = 0.18 * light; c.lineWidth = 0.55; c.stroke();
+          }
+          c.globalAlpha = 0.016 * light; c.lineWidth = 12 * q; c.stroke();
+        }
+        // threads that run along it, curling as they go
+        for (let n = 0; n < runs; n++) {
+          const a = n / runs * TAU + t * 0.018 + 0.12 * Math.sin(n * 2.3), curl = 0.75 + 0.3 * Math.sin(n * 1.7);
+          for (let g = 0; g < 4; g++) {
+            c.beginPath();
+            for (let v = 0; v <= 6; v++) { const z = 0.42 + (g + v / 6) * 0.14; c.lineTo(...inside(a + curl * z, wide(z))); }
+            c.globalAlpha = 0.17 * depth * seen(0.42 + (g + 0.5) * 0.14); c.lineWidth = 0.5; c.stroke();
+          }
+        }
+      }
       // the edge itself: a few threads all the way round, close together
       for (let s = 0; s < 7; s++) {
         c.beginPath();
@@ -100,6 +155,16 @@
         const [x, y, k] = ends[n]; if (!o.r || k < 0.02) return;
         c.globalAlpha = k * (0.6 + 0.2 * Math.sin(t * 0.45 + o.p)); c.drawImage(lights[o.h], x - o.r, y - o.r, o.r * 2, o.r * 2);
       });
+      let tone = -1;
+      for (const o of dust) {
+        const g = ease((read - o.wait) / 0.38), z = (o.z + t * 0.022) % 1;
+        const home = o.edge ? 1 + breath(o.turn) + o.out + 0.01 * Math.sin(t * o.v + o.p) : wide(z), lit = o.edge ? 1 : seen(z);
+        const a = (o.turn + t * o.go + (1 - g) * o.swirl) * TAU + (o.edge ? 0 : 0.8 * z), far = o.far + 0.02 * Math.sin(t * o.v * 0.7 + o.p);
+        const [x, y] = inside(a, far + (home - far) * g);
+        if (o.tone !== tone) c.fillStyle = `rgb(${tones[tone = o.tone]})`;
+        c.globalAlpha = (0.2 + (0.72 * lit - 0.2) * g) * (0.72 + 0.28 * Math.sin(t * o.v * 1.6 + o.p));
+        c.beginPath(); c.arc(x, y, o.r, 0, TAU); c.fill();
+      }
       hubs.forEach((turn, i) => {
         const [x, y, k] = spot(turn, 0); if (k < 0.02) return;
         const glow = 11 + Math.sin(t * 0.4 + i * 2); c.globalAlpha = 0.5 * k; c.drawImage(lights[i], x - glow, y - glow, glow * 2, glow * 2);

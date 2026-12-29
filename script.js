@@ -71,35 +71,54 @@ if (wave) {
   }
 }
 
-// Testimonies drift on their own; the side arrows jump one card forwards or back.
-const track = document.getElementById("voices-track");
-if (track) {
-  const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const originals = [...track.children];
-  originals.forEach((q) => { const c = q.cloneNode(true); c.setAttribute("aria-hidden", "true"); track.appendChild(c); });
-  track.style.animation = "none";
-  let x = 0, paused = false, last = performance.now(), target = null;
-  const half = () => track.scrollWidth / 2;
-  const step = () => (originals[0].offsetWidth || 360) + 24;
-  const speed = 18; // pixels per second
-  function frame(now) {
-    const dt = Math.min(64, now - last) / 1000; last = now;
-    if (target !== null) {
-      const d = target - x; x += d * Math.min(1, dt * 7);
-      if (Math.abs(d) < 0.5) { x = target; target = null; }
-    } else if (!paused && !still) { x += speed * dt; }
-    const h = half(); if (h) { if (x >= h) { x -= h; if (target !== null) target -= h; } if (x < 0) { x += h; if (target !== null) target += h; } }
-    track.style.transform = "translateX(" + (-x) + "px)";
-    requestAnimationFrame(frame);
-  }
-  requestAnimationFrame(frame);
-  const row = document.getElementById("voices");
-  // pause only while the pointer is over a card itself
-  track.addEventListener("mouseover", (e) => { paused = !!e.target.closest(".quote"); });
-  track.addEventListener("mouseleave", () => (paused = false));
-  document.getElementById("voices-next").addEventListener("click", () => { target = (target ?? x) + step(); });
-  document.getElementById("voices-prev").addEventListener("click", () => { target = (target ?? x) - step(); });
-}
+// Testimonies: the deck of cards from acousticstates.com. It fans out under the pointer; a click or Enter
+// brings one card forward, and another click, anywhere, puts it back. On a phone it is a row to swipe.
+(function () {
+  var deck = document.getElementById('quotes');
+  if (!deck) return;
+  var cards = Array.prototype.slice.call(deck.children);
+  deck.classList.add('deck');
+  var spread = false, hover = -1, chosen = -1, n = cards.length, mid = (n - 1) / 2;
+  cards.forEach(function (c, i) { c.tabIndex = 0; c.setAttribute('role', 'button'); c.setAttribute('aria-label', c.querySelector('blockquote').textContent + ' ' + c.querySelector('b').textContent + ' ' + c.querySelector('figcaption span').textContent); });
+  var narrow = function () { return innerWidth <= 640; };
+  var lay = function () {
+    if (narrow()) return;
+    var W = deck.clientWidth, cw = cards[0].offsetWidth, room = Math.min(W - cw - 20, 980);
+    cards.forEach(function (c, i) {
+      var k = i - mid, x, y, r, s = 1, o = 1, z = i;
+      if (chosen >= 0) {
+        if (i === chosen) { x = 0; y = -18; r = 0; s = 1.1; z = 50; }
+        else { var j = i < chosen ? i - chosen : i - chosen; x = j * (room / (n - 1)) * 1.08; y = 40 + Math.abs(j) * 10; r = j * 4; s = .9; o = .45; }
+      } else if (spread) {
+        x = k * (room / (n - 1)); y = Math.abs(k) * 22; r = k * 5;
+        if (i === hover) { y -= 30; s = 1.04; z = 40; }
+      } else { x = k * 16; y = Math.abs(k) * 6; r = k * 3.2; }
+      c.style.transform = 'translateX(-50%) translate(' + x + 'px,' + y + 'px) rotate(' + r + 'deg) scale(' + s + ')';
+      c.style.zIndex = z; c.style.opacity = o;
+      c.classList.toggle('lift', i === hover && chosen < 0 && spread);
+      c.classList.toggle('chosen', i === chosen);
+    });
+  };
+  deck.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') { spread = true; lay(); } });
+  deck.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse' && chosen < 0) { spread = false; hover = -1; lay(); } });
+  deck.addEventListener('pointermove', function (e) {
+    if (!spread || chosen >= 0) return;
+    // the card whose centre is nearest the pointer lifts
+    var best = -1, bd = 1e9;
+    cards.forEach(function (c, i) { var b = c.getBoundingClientRect(), d = Math.abs(e.clientX - (b.left + b.width / 2)); if (d < bd) { bd = d; best = i; } });
+    if (best !== hover) { hover = best; lay(); }
+  });
+  cards.forEach(function (c, i) {
+    var pick = function () { if (narrow()) return; spread = true; chosen = chosen === i ? -1 : i; hover = -1; lay(); };
+    c.addEventListener('click', function (e) { e.stopPropagation(); if (!spread) { spread = true; hover = i; lay(); return; } pick(); });
+    c.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(); } });
+    c.addEventListener('focus', function () { if (chosen < 0) { spread = true; hover = i; lay(); } });
+  });
+  document.addEventListener('click', function () { if (chosen >= 0 || spread) { chosen = -1; spread = false; hover = -1; lay(); } });
+  addEventListener('keydown', function (e) { if (e.key === 'Escape' && chosen >= 0) { chosen = -1; lay(); } });
+  addEventListener('resize', lay);
+  lay();
+})();
 
 // Join the waitlist and Subscribe open the same small form, sent to Formspree.
 const signup = document.getElementById("signup");

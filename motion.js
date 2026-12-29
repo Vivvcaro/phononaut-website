@@ -28,64 +28,83 @@
     }
   }
 
-  // ---------- Our story: the bubble's edge loosens like silk, and soft dots settle on it, as the story is read ----------
-  // The edge is a bundle of very fine strands. From the top, and round clockwise, they drift apart and flow,
-  // so that by the last line the bubble has become a soft constellation.
+  // ---------- Our story: the bubble's edge opens like silk into the communal constellation, as the story is read ----------
+  // The edge is a bundle of hair-fine threads. From the top, and round clockwise, they loosen into long curves that sweep
+  // round the bubble from six quiet lights, each ending in a tiny dot, so that by the last line only the soft web is left.
   const bubble = document.getElementById("story-bubble");
   if (bubble) {
     const words = document.getElementById("story-body"), canvas = document.createElement("canvas"), c = canvas.getContext("2d");
     canvas.setAttribute("aria-hidden", "true"); bubble.insertBefore(canvas, words); bubble.classList.add("bubble--alive");
     const ease = (v) => { v = Math.max(0, Math.min(1, v)); return v * v * (3 - 2 * v); };
-    const tones = [[196, 228, 224], [190, 214, 236], [208, 198, 238], [232, 206, 218], [236, 218, 204], [222, 226, 214]];
+    const chance = (n) => { const v = Math.sin(n * 127.1 + 11.7) * 43758.5453; return v - Math.floor(v); };
+    const tones = [[238, 206, 176], [164, 222, 216], [172, 204, 242], [202, 186, 242], [240, 188, 208], [212, 228, 176]];
     const lights = tones.map((o) => {
       const s = document.createElement("canvas"), g = s.getContext("2d"); s.width = s.height = 64;
       const f = g.createRadialGradient(32, 32, 0, 32, 32, 32);
       for (let n = 0; n <= 10; n++) f.addColorStop(n / 10, `rgba(${o},${(0.9 * Math.exp(-((n / 10) ** 2) * 9) * (1 - n / 10)).toFixed(3)})`);
       g.fillStyle = f; g.fillRect(0, 0, 64, 64); return s;
     });
-    const strands = 15, steps = 120, all = innerWidth < 760 ? 100 : 150;
-    const dots = Array.from({ length: all }, (_, i) => ({ turn: (i + 0.5) / all, lane: (i * 7) % strands, tone: Math.floor(i / all * 6 + 0.5) % 6, r: i % 11 === 4 ? 8 : 2.6 + 2.4 * Math.abs(Math.sin(i * 5.3)), p: i * 1.7 }));
-    // the sheen on the silk, painted once and turned slowly
+    // where the six lights sit on the edge, as parts of a turn from the top, and the threads that sweep away from each
+    const hubs = [0.085, 0.262, 0.408, 0.59, 0.755, 0.915], steps = 120, each = innerWidth < 760 ? 50 : 72;
+    const threads = hubs.flatMap((from, h) => Array.from({ length: each }, (_, n) => {
+      const i = h * 80 + n, way = n % 2 ? 1 : -1, long = 0.07 + 0.36 * chance(i) ** 1.15;
+      return { from, h, by: way * long, end: 0.17 * (chance(i + 1300) - 0.5), bow: (0.13 - 0.27 * chance(i + 2600)) * (0.45 + long * 1.6), p: chance(i + 3900) * TAU, r: n % 5 < 2 ? 1.7 + 1.9 * chance(i + 5200) : 0, n: Math.ceil(10 + long * 50) };
+    }));
+    // the colour of the silk, painted once: each light's own, melting into the next
     const sheen = document.createElement("canvas"), sg = sheen.getContext("2d"); sheen.width = sheen.height = 256;
-    const sf = sg.createConicGradient(-0.9, 128, 128);
-    [[0, 0, 0.9], [0.14, 1, 0.34], [0.3, 2, 0.6], [0.46, 2, 0.26], [0.6, 3, 0.62], [0.74, 4, 0.3], [0.88, 1, 0.56], [1, 0, 0.9]].forEach(([at, n, a]) => sf.addColorStop(at, `rgba(${tones[n]},${a})`));
+    const sf = sg.createConicGradient(-Math.PI / 2, 128, 128), pale = [206, 228, 238];
+    sf.addColorStop(0, `rgba(${pale},.8)`); sf.addColorStop(1, `rgba(${pale},.8)`);
+    hubs.forEach((h, i) => { sf.addColorStop(h, `rgba(${tones[i]},.72)`); if (i < 5) sf.addColorStop((h + hubs[i + 1]) / 2, `rgba(${pale},${i % 2 ? 0.8 : 0.5})`); });
     sg.fillStyle = sf; sg.fillRect(0, 0, 256, 256);
-    const around = Array.from({ length: steps + 1 }, (_, n) => [Math.cos(n / steps * TAU - Math.PI / 2), Math.sin(n / steps * TAU - Math.PI / 2)]);
     let D = 0, S = 0, read = 0, gone = 0, now = 0, told = -1, fine = dpr;
     const size = () => { D = bubble.clientWidth; S = D * 1.4; fine = Math.min(dpr, D > 420 ? 1.5 : 2); canvas.width = canvas.height = S * fine; };
     size(); new ResizeObserver(size).observe(bubble);
-    // how loose the silk is at a place on the edge, and where a strand lies there
-    const loose = (turn) => { const seam = ease(turn / 0.1), whole = ease((gone - 1) / 0.25); return ease((gone - turn) / 0.25) * (seam + (1 - seam) * whole); };
-    const lies = (turn, lane, k) => {
-      const a = turn * TAU, f = lane * 0.17;
-      return 1 + k * (0.05 * Math.sin(3 * a + f + now * 0.16) + 0.026 * Math.sin(5 * a - f * 1.6 - now * 0.11) + 0.012 * Math.sin(2 * a + f * 2.2 + now * 0.07)) + 0.0009 * (lane - strands / 2);
+    // how loose the silk is at a place on the edge, and how far out one thread lies there
+    const loose = (turn) => { const seam = ease(turn / 0.08), whole = ease((gone - 1) / 0.25); return ease((gone - turn) / 0.25) * (seam + (1 - seam) * whole); };
+    const breath = (turn) => 0.009 * Math.sin(turn * TAU * 2 + now * 0.13) + 0.006 * Math.sin(turn * TAU * 3 - now * 0.09);
+    const spot = (turn, out) => {
+      const w = turn - Math.floor(turn), k = loose(w), a = turn * TAU - Math.PI / 2, q = (D / 2 - 2) * (1 + k * (breath(turn) + out));
+      return [S / 2 + q * Math.cos(a), S / 2 + q * Math.sin(a), k];
     };
     whileSeen(bubble, (t, dt) => {
       now = t;
       const goal = Math.min(1, words.scrollTop / Math.max(1, words.scrollHeight - words.clientHeight - 30));
       read += (goal - read) * Math.min(1, dt * 1.8); gone = read * 1.26;
       const tell = Math.round(ease(read) * 100) / 100; if (tell !== told) bubble.style.setProperty("--read", told = tell);
-      const M = S / 2, R = D / 2 - 2;
-      c.setTransform(fine, 0, 0, fine, 0, 0); c.globalAlpha = 1; c.clearRect(0, 0, S, S); c.lineJoin = "round";
-      c.globalCompositeOperation = "source-over"; c.strokeStyle = "#fff";
-      const ks = Array.from({ length: steps + 1 }, (_, n) => loose(n / steps));
-      for (let s = 0; s < strands; s++) {
+      c.setTransform(fine, 0, 0, fine, 0, 0); c.globalAlpha = 1; c.globalCompositeOperation = "source-over"; c.clearRect(0, 0, S, S);
+      c.lineJoin = "round"; c.strokeStyle = "#fff";
+      // the edge itself: a few threads all the way round, close together
+      for (let s = 0; s < 7; s++) {
         c.beginPath();
         for (let n = 0; n <= steps; n++) {
-          const q = R * lies(n / steps, s, ks[n]);
-          c.lineTo(M + q * around[n][0], M + q * around[n][1]);
+          const turn = n / steps, a = turn * TAU, [x, y] = spot(turn, 0.022 * Math.sin(2 * a + s * 0.45 + t * 0.11) + 0.014 * Math.sin(3 * a - s * 0.6 - t * 0.08));
+          c.lineTo(x, y + (s - 3) * 0.12);
         }
-        if (s % 5 === 2) { c.globalAlpha = 0.035; c.lineWidth = 16; c.stroke(); c.globalAlpha = 0.05; c.lineWidth = 7; c.stroke(); }
-        c.globalAlpha = 0.24; c.lineWidth = 0.6; c.stroke();
+        if (s % 3 === 0) { c.globalAlpha = 0.034; c.lineWidth = 15; c.stroke(); c.globalAlpha = 0.05; c.lineWidth = 6; c.stroke(); }
+        c.globalAlpha = 0.22; c.lineWidth = 0.6; c.stroke();
       }
-      c.globalAlpha = 1; c.globalCompositeOperation = "source-in"; c.save(); c.translate(M, M); c.rotate(t * 0.05);
-      c.drawImage(sheen, -S * 0.72, -S * 0.72, S * 1.44, S * 1.44); c.restore(); c.globalCompositeOperation = "source-over";
-      for (const o of dots) {
-        const k = loose(o.turn); if (k < 0.02) continue;
-        const a = o.turn * TAU - Math.PI / 2, q = R * lies(o.turn, o.lane, k);
-        c.globalAlpha = k * (0.66 + 0.2 * Math.sin(t * 0.5 + o.p));
-        c.drawImage(lights[o.tone], M + q * Math.cos(a) - o.r, M + q * Math.sin(a) - o.r, o.r * 2, o.r * 2);
+      // the long threads, which lie on the edge until it opens
+      const ends = [];
+      c.lineWidth = 0.5; c.globalAlpha = 0.135;
+      for (const o of threads) {
+        const bow = o.bow + 0.012 * Math.sin(t * 0.19 + o.p);
+        c.beginPath(); let last;
+        for (let n = 0; n <= o.n; n++) {
+          const u = n / o.n; last = spot(o.from + o.by * u, o.end * u * u + bow * Math.sin(u * Math.PI));
+          c.lineTo(last[0], last[1]);
+        }
+        c.stroke(); ends.push(last);
       }
+      c.globalAlpha = 1; c.globalCompositeOperation = "source-in"; c.drawImage(sheen, 0, 0, S, S); c.globalCompositeOperation = "source-over";
+      threads.forEach((o, n) => {
+        const [x, y, k] = ends[n]; if (!o.r || k < 0.02) return;
+        c.globalAlpha = k * (0.6 + 0.2 * Math.sin(t * 0.45 + o.p)); c.drawImage(lights[o.h], x - o.r, y - o.r, o.r * 2, o.r * 2);
+      });
+      hubs.forEach((turn, i) => {
+        const [x, y, k] = spot(turn, 0); if (k < 0.02) return;
+        const glow = 11 + Math.sin(t * 0.4 + i * 2); c.globalAlpha = 0.5 * k; c.drawImage(lights[i], x - glow, y - glow, glow * 2, glow * 2);
+        c.globalAlpha = 0.75 * k; c.drawImage(lights[i], x - 4, y - 4, 8, 8);
+      });
     });
   }
 

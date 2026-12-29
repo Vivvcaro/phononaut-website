@@ -669,3 +669,9 @@ h3.cap { font-size: var(--t-title-s); letter-spacing: .16em; }
 /* Tablets: the doses share the width */
 .dose { min-width: 0; }
 .dose__picture { max-width: 100%; }
+
+/* Four steps, two by two, while "Connect with others" is hidden */
+@media (min-width: 621px) {
+  .steps--cards.steps--four .step:nth-child(n) { grid-column: span 3; }
+  .steps--cards.steps--four .step:nth-child(n) .step__picture { height: 440px; aspect-ratio: auto; }
+}

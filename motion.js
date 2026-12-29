@@ -31,7 +31,8 @@
   // ---------- Our story: the bubble's edge opens like silk into the communal constellation, as the story is read ----------
   // The edge is a bundle of hair-fine threads. From the top, and round clockwise, they loosen into long curves that sweep
   // round the bubble from six quiet lights, some ending in a tiny dot, and a tunnel of
-  // silk opens through them, flowing slowly outwards. Lots of tiny particles come together into it.
+  // silk opens through them, flowing slowly outwards. Lots of tiny particles come together into it,
+  // and at the end the lines melt away and the particles alone make ripples that spread slowly outwards.
   // The silk and the particles part softly round the pointer, and the tunnel leans to it.
   const bubble = document.getElementById("story-bubble");
   if (bubble) {
@@ -58,8 +59,10 @@
     sf.addColorStop(0, `rgba(${pale},.8)`); sf.addColorStop(1, `rgba(${pale},.8)`);
     hubs.forEach((h, i) => { sf.addColorStop(h, `rgba(${tones[i]},.72)`); if (i < 5) sf.addColorStop((h + hubs[i + 1]) / 2, `rgba(${pale},${i % 2 ? 0.8 : 0.5})`); });
     sg.fillStyle = sf; sg.fillRect(0, 0, 256, 256);
+    // on a slow phone or computer it draws a little less (0 is everything, 2 the least), so that it stays smooth
+    let light1 = 0, counted = 0, since = 0, last1 = 0;
     let D = 0, S = 0, read = 0, gone = 0, now = 0, told = -1, fine = dpr, px = 0, py = 0, tx = 0, ty = 0, press = 0, held = 0, leanX = 0, leanY = 0;
-    const size = () => { D = bubble.clientWidth; S = D * 1.7; fine = Math.min(dpr, D > 420 ? 1.5 : 2); canvas.width = canvas.height = S * fine; };
+    const size = () => { D = bubble.clientWidth; S = D * 1.7; fine = Math.min(dpr, [D > 420 ? 1.5 : 2, 1.15, 0.9][light1]); canvas.width = canvas.height = S * fine; };
     size(); new ResizeObserver(size).observe(bubble);
     // how loose the silk is at a place on the edge, and how far out one thread lies there
     const loose = (turn) => { const seam = ease(turn / 0.08), whole = ease((gone - 1) / 0.25); return ease((gone - turn) / 0.25) * (seam + (1 - seam) * whole); };
@@ -84,16 +87,21 @@
     // faint where the words are, and gone at both ends
     const seen = (z) => { const q = wide(z); return Math.sin(z * Math.PI) ** 0.8 * (0.3 + 0.7 * ease((q - 0.66) / 0.24)); };
     const rings = 20, runs = innerWidth < 760 ? 30 : 44;
+    const ripples = 11;
     // the particles: loose in the water at first, they swirl in and gather on the edge and along the tunnel
-    const dust = Array.from({ length: innerWidth < 760 ? 750 : 1700 }, (_, n) => {
+    const round = innerWidth < 760 ? 170 : 330;
+    const dust = Array.from({ length: ripples * round }, (_, n) => {
       const r = Math.random, edge = r() < 0.58;
-      return { edge, turn: r(), z: r(), out: (r() + r() + r() - 1.5) * 0.17, far: 1.04 + 0.6 * r(), swirl: (r() - 0.35) * 0.3, wait: r() * 0.62, tone: n % 6, r: 0.4 + 0.6 * r() ** 2, p: r() * TAU, v: 0.3 + 0.6 * r(), go: 0.002 + 0.004 * r() };
+      return { edge, late: r() < 0.5, ring: n % ripples, off: (r() + r() - 1) * 0.009, turn: (Math.floor(n / ripples) + 0.7 * r()) / round, z: r(), out: (r() + r() + r() - 1.5) * 0.17, far: 1.04 + 0.6 * r(), swirl: (r() - 0.35) * 0.3, wait: r() * 0.62, tone: n % 6, r: 0.4 + 0.6 * r() ** 2, p: r() * TAU, v: 0.3 + 0.6 * r(), go: 0.002 + 0.003 * chance(n % ripples) };
     }).sort((a, b) => a.tone - b.tone);
     const spot = (turn, out) => {
       const w = turn - Math.floor(turn), k = loose(w), a = turn * TAU - Math.PI / 2, q = (D / 2 - 2) * (1 + k * (breath(turn) + out));
       return [...part(S / 2 + q * Math.cos(a), S / 2 + q * Math.sin(a)), k];
     };
     whileSeen(bubble, (t, dt) => {
+      const at = performance.now(), gap = at - last1; last1 = at;
+      if (gap < 200) { counted++; since += gap; } else counted = since = 0;
+      if (since > 1600) { if (since / counted > 30 && light1 < 2) { light1++; size(); } counted = since = 0; }
       now = t;
       const goal = Math.min(1, words.scrollTop / Math.max(1, words.scrollHeight - words.clientHeight - 30));
       read += (goal - read) * Math.min(1, dt * 1.8); gone = read * 1.26;
@@ -104,9 +112,9 @@
       const toX = held ? Math.max(-1, Math.min(1, (tx - S / 2) / D)) * 0.2 : 0.13 * Math.sin(t * 0.21), toY = held ? Math.max(-1, Math.min(1, (ty - S / 2) / D)) * 0.2 : 0.1 * Math.cos(t * 0.17);
       leanX += (toX - leanX) * Math.min(1, dt); leanY += (toY - leanY) * Math.min(1, dt);
       // the tunnel: soft rings that come slowly out of the distance, each turned a little from the last
-      const depth = ease((read - 0.08) / 0.72);
+      const end = ease((read - 0.62) / 0.36), lines = 1 - end, depth = ease((read - 0.08) / 0.6) * lines;
       if (depth > 0.01) {
-        for (let n = 0; n < rings; n++) {
+        for (let n = 0; n < rings; n += light1 ? 2 : 1) {
           const z = (n / rings + t * 0.014) % 1, q = wide(z), light = seen(z) * depth;
           for (let s = 0; s < 3; s++) {
             c.beginPath();
@@ -129,19 +137,21 @@
         }
       }
       // the edge itself: a few threads all the way round, close together
-      for (let s = 0; s < 7; s++) {
+      const ends = [], silk = lines > 0.005;
+      for (let s = 0; s < 7 && silk; s++) {
         c.beginPath();
         for (let n = 0; n <= steps; n++) {
           const turn = n / steps, a = turn * TAU, [x, y] = spot(turn, 0.022 * Math.sin(2 * a + s * 0.45 + t * 0.11) + 0.014 * Math.sin(3 * a - s * 0.6 - t * 0.08));
           c.lineTo(x, y + (s - 3) * 0.12);
         }
-        if (s % 3 === 0) { c.globalAlpha = 0.022; c.lineWidth = 15; c.stroke(); c.globalAlpha = 0.032; c.lineWidth = 6; c.stroke(); }
-        c.globalAlpha = 0.17; c.lineWidth = 0.6; c.stroke();
+        if (s % 3 === 0) { c.globalAlpha = 0.022 * lines; c.lineWidth = 15; c.stroke(); c.globalAlpha = 0.032 * lines; c.lineWidth = 6; c.stroke(); }
+        c.globalAlpha = 0.17 * lines; c.lineWidth = 0.6; c.stroke();
       }
       // the long threads, which lie on the edge until it opens
-      const ends = [];
-      c.lineWidth = 0.5; c.globalAlpha = 0.09;
-      for (const o of threads) {
+      c.lineWidth = 0.5; c.globalAlpha = 0.09 * lines;
+      const skip = light1 + 1; c.globalAlpha *= [1, 1.3, 1.6][light1];
+      if (silk) for (let n = 0; n < threads.length; n++) {
+        const o = threads[n]; if (n % skip) { ends.push(null); continue; }
         const bow = o.bow + 0.012 * Math.sin(t * 0.19 + o.p);
         c.beginPath(); let last;
         for (let n = 0; n <= o.n; n++) {
@@ -150,25 +160,29 @@
         }
         c.stroke(); ends.push(last);
       }
-      c.globalAlpha = 1; c.globalCompositeOperation = "source-in"; c.drawImage(sheen, 0, 0, S, S); c.globalCompositeOperation = "source-over";
-      threads.forEach((o, n) => {
-        const [x, y, k] = ends[n]; if (!o.r || k < 0.02) return;
-        c.globalAlpha = k * (0.38 + 0.14 * Math.sin(t * 0.45 + o.p)); c.drawImage(lights[o.h], x - o.r, y - o.r, o.r * 2, o.r * 2);
+      if (silk) { c.globalAlpha = 1; c.globalCompositeOperation = "source-in"; c.drawImage(sheen, 0, 0, S, S); c.globalCompositeOperation = "source-over"; }
+      if (silk) threads.forEach((o, n) => {
+        if (!o.r || !ends[n]) return; const [x, y, k] = ends[n]; if (k < 0.02) return;
+        c.globalAlpha = lines * k * (0.38 + 0.14 * Math.sin(t * 0.45 + o.p)); c.drawImage(lights[o.h], x - o.r, y - o.r, o.r * 2, o.r * 2);
       });
       let tone = -1;
       for (const o of dust) {
         const g = ease((read - o.wait) / 0.38), z = (o.z + t * 0.014) % 1;
         const home = o.edge ? 1 + breath(o.turn) + o.out + 0.01 * Math.sin(t * o.v + o.p) : wide(z), lit = o.edge ? 1 : seen(z);
         const a = (o.turn + t * o.go + (1 - g) * o.swirl) * TAU + (o.edge ? 0 : 0.8 * z), far = o.far + 0.02 * Math.sin(t * o.v * 0.7 + o.p);
-        const [x, y] = inside(a, far + (home - far) * g);
+        // the ripple this particle settles on, brightest near the bubble and dying away as it spreads
+        const w = (o.ring / ripples + t * 0.012) % 1, e = ease(end * 1.35 - 0.35 * o.wait / 0.62);
+        const wave = 0.84 + 0.8 * w + o.off + 0.008 * Math.sin(3 * a + w * 8 + t * 0.2) + 0.006 * Math.sin(5 * a - w * 11 - t * 0.15);
+        const now1 = far + (home - far) * g, [x, y] = inside(a, now1 + (wave - now1) * e);
         if (o.tone !== tone) c.fillStyle = `rgb(${tones[tone = o.tone]})`;
-        c.globalAlpha = (0.14 + (0.42 * lit - 0.14) * g) * (0.72 + 0.28 * Math.sin(t * o.v * 1.6 + o.p));
-        c.beginPath(); c.arc(x, y, o.r, 0, TAU); c.fill();
+        const before = (0.14 + (0.42 * lit - 0.14) * g) * (o.late ? 0.35 : 1), after = 0.66 * Math.min(1, w * 7) * (1 - w) ** 1.1;
+        c.globalAlpha = (before + (after - before) * e) * (0.72 + 0.28 * Math.sin(t * o.v * 1.6 + o.p));
+        const d = o.r * (1.75 + 0.35 * e); c.fillRect(x - d / 2, y - d / 2, d, d);
       }
-      hubs.forEach((turn, i) => {
+      if (silk) hubs.forEach((turn, i) => {
         const [x, y, k] = spot(turn, 0); if (k < 0.02) return;
-        const glow = 11 + Math.sin(t * 0.4 + i * 2); c.globalAlpha = 0.26 * k; c.drawImage(lights[i], x - glow, y - glow, glow * 2, glow * 2);
-        c.globalAlpha = 0.42 * k; c.drawImage(lights[i], x - 3.5, y - 3.5, 7, 7);
+        const glow = 11 + Math.sin(t * 0.4 + i * 2); c.globalAlpha = 0.26 * k * lines; c.drawImage(lights[i], x - glow, y - glow, glow * 2, glow * 2);
+        c.globalAlpha = 0.42 * k * lines; c.drawImage(lights[i], x - 3.5, y - 3.5, 7, 7);
       });
     });
   }

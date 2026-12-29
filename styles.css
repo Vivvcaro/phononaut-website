@@ -667,15 +667,16 @@ h3.cap { font-size: var(--t-title-s); letter-spacing: .16em; }
 .story__text { max-width: 760px; text-align: center; }
 .story__text h1 { font-size: 46px; margin: 14px 0 0; }
 .bubble { position: relative; width: min(720px, 100%, max(540px, 100vh - 130px)); aspect-ratio: 1; margin: 40px auto 0; border-radius: 50%;
-  background: radial-gradient(closest-side, rgba(2,14,23,.82) 0%, rgba(2,16,26,.8) 74%, rgba(24,62,92,.66) 92%, rgba(74,124,160,.5) 100%);
+  background: radial-gradient(closest-side, rgba(1,12,21,.93) 0%, rgba(1,13,22,.92) 70%, rgba(11,33,50,.9) 82%, rgba(26,56,81,.88) 93%, rgba(33,66,94,.86) 100%);
   backdrop-filter: blur(9px); -webkit-backdrop-filter: blur(9px);
-  box-shadow: inset 0 0 46px rgba(120,180,220,.26), 0 30px 70px -20px rgba(0,8,14,.7); }
-.bubble::before { content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1.5px; pointer-events: none;
+  box-shadow: 0 30px 70px -20px rgba(0,8,14,.7); }
+.bubble::before { content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1.25px; pointer-events: none;
   background: linear-gradient(150deg, rgba(226,246,255,.95), rgba(150,205,225,.55) 30%, rgba(168,146,216,.7) 58%, rgba(206,140,161,.6) 74%, rgba(190,236,246,.9));
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; }
 .bubble__glints { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; fill: none; stroke: rgba(222,242,250,.42); stroke-linecap: round; }
 .bubble__glints path { stroke-width: 4px; vector-effect: non-scaling-stroke; }
-.bubble__glints path + path { stroke-width: 2.5px; opacity: .7; }
+.bubble__glints path + path { stroke-width: 3px; opacity: .65; }
+.bubble__glints ellipse { fill: rgba(228,238,242,.85); stroke: none; }
 .bubble .story__body { position: absolute; inset: 13% 16% 15%; margin: 0; padding: 34px 10px 60px; display: block; overflow-y: auto; border-radius: 24px;
   scrollbar-width: thin; scrollbar-color: rgba(168,214,214,.4) transparent;
   -webkit-mask-image: linear-gradient(transparent, #000 44px, #000 calc(100% - 64px), transparent); mask-image: linear-gradient(transparent, #000 44px, #000 calc(100% - 64px), transparent); }
@@ -695,9 +696,9 @@ h3.cap { font-size: var(--t-title-s); letter-spacing: .16em; }
   .story { padding: 48px 14px 96px; }
   .story__text h1 { font-size: 30px; }
   .bubble { width: min(calc(100vw - 12px), 560px); margin: 26px 0 0 50%; left: 0; translate: -50% 0; }
-  .bubble__glints path { d: path('M6.8 34.3 A46 46 0 0 1 23.6 12.3'); stroke-width: 3px; }
-  .bubble__glints path + path { d: path('M93.2 65.7 A46 46 0 0 1 79.6 85.2'); }
-  .bubble .story__body { inset: 14% 12.5% 18%; padding: 28px 4px 48px;
+  .bubble__glints path { stroke-width: 2.5px; }
+  .bubble__glints path + path { stroke-width: 2px; }
+  .bubble .story__body { inset: 14% 14% 18%; padding: 28px 4px 48px;
     -webkit-mask-image: linear-gradient(transparent, #000 30px, #000 calc(100% - 44px), transparent); mask-image: linear-gradient(transparent, #000 30px, #000 calc(100% - 44px), transparent); }
   .bubble .story__body p { font-size: 16px; line-height: 1.55; margin-bottom: 18px; }
   .bubble .story__body p:first-child { font-size: 17px; line-height: 1.5; margin-bottom: 18px; }

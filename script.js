@@ -252,7 +252,11 @@ if (storyBody) {
   addEventListener("resize", check);
   more.addEventListener("click", () => {
     if (atEnd()) document.getElementById("about").scrollIntoView({ behavior: calm(), block: "start" });
-    else storyBody.scrollBy({ top: storyBody.clientHeight * 0.6, behavior: calm() });
+    else {
+      // near the end it goes all the way, so that the last line is left alone in the centre
+      const left = storyBody.scrollHeight - storyBody.clientHeight - storyBody.scrollTop, step = storyBody.clientHeight * 0.6;
+      storyBody.scrollBy({ top: left < storyBody.clientHeight * 1.05 ? left : step, behavior: calm() });
+    }
   });
   check();
 }

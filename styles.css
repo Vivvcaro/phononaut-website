@@ -652,3 +652,12 @@ h3.cap { font-size: var(--t-title-s); letter-spacing: .16em; }
   .quotes.deck { display: flex; height: auto; gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 10px 4px 24px; touch-action: auto; }
   .deck .quote { position: relative; left: auto; top: auto; flex: 0 0 82%; transform: none !important; opacity: 1 !important; scroll-snap-align: center; cursor: auto; }
 }
+
+/* The snailfish swims among the testimonies (motion.js). Without movement it rests beside them. */
+.voices { overflow-x: clip; }
+.voices__deck { position: relative; }
+.voices__deck .quotes { z-index: 1; }
+.voices__fish { position: absolute; left: 24px; top: -70px; width: min(290px, 23vw); height: auto; pointer-events: none; transform: scaleX(-1); }
+.voices__swim { position: absolute; left: 0; top: 0; pointer-events: none; will-change: transform; }
+@media (max-width: 1000px) { .voices__fish { top: auto; bottom: 0; width: 190px; } }
+@media (max-width: 640px) { .voices__deck { padding-bottom: 120px; } .voices__fish { bottom: 20px; left: 50%; margin-left: -85px; width: 170px; } }

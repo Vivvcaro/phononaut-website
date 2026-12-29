@@ -18,6 +18,16 @@
     }).observe(el);
   }
 
+  // The snailfish's body, from head to tail: a wave that grows towards the tail.
+  function drawFish(c, fish, w, h, room, beat, push) {
+    c.clearRect(0, 0, w, h + room * 2);
+    const strip = 2, k = fish.width / w, reach = h * (0.13 + 0.16 * push);
+    for (let i = 0; i < w; i += strip) {
+      const s = i / w, bend = (0.05 + s ** 1.9) * reach * Math.sin(beat - s * 4.2);
+      c.drawImage(fish, i * k, 0, strip * k, fish.height, i, room + bend, strip, h);
+    }
+  }
+
   // ---------- the snailfish: swims like the koi on Acoustic States, a few tail beats, then a glide ----------
   const pond = document.querySelector(".story__pond");
   if (pond) {
@@ -55,12 +65,48 @@
         canvas.style.opacity = seen.toFixed(3);
         canvas.style.transform = `translate(${(x - half).toFixed(1)}px,${(y - canvas.height / dpr / 2).toFixed(1)}px) scaleX(${flip}) rotate(${(-pitch + Math.sin(beat) * 0.02).toFixed(4)}rad)`;
         // the body: a wave that grows from the head to the tail
-        c.clearRect(0, 0, w, canvas.height);
-        const strip = 2, k = fish.width / w, reach = h * (0.13 + 0.16 * push);
-        for (let i = 0; i < w; i += strip) {
-          const s = i / w, bend = (0.05 + s ** 1.9) * reach * Math.sin(beat - s * 4.2);
-          c.drawImage(fish, i * k, 0, strip * k, fish.height, i, room + bend, strip, h);
-        }
+        drawFish(c, fish, w, h, room, beat, push);
+      });
+    };
+    fish.src = "images/snailfish-swim.webp";
+  }
+
+  // ---------- the testimonies: the snailfish swims among the cards ----------
+  // It crosses between the cards one way and behind them all the other, turning round out of sight.
+  // While someone has the cards fanned out to read, it stays behind them. On a phone it swims below the row.
+  const deck = document.getElementById("quotes");
+  if (deck) {
+    const place = deck.parentNode, still = place.querySelector(".voices__fish"), fish = new Image();
+    fish.onload = () => {
+      const canvas = document.createElement("canvas"), c = canvas.getContext("2d");
+      canvas.className = "voices__swim"; canvas.setAttribute("aria-hidden", "true");
+      if (still) still.style.display = "none";
+      let w, h, room, phone;
+      const size = () => {
+        phone = innerWidth <= 640;
+        w = Math.round(Math.max(170, Math.min(innerWidth * 0.22, 290)) * dpr);
+        h = Math.round(w * fish.height / fish.width); room = Math.round(h * 0.45);
+        canvas.width = w; canvas.height = h + room * 2; canvas.style.width = w / dpr + "px";
+        const home = phone ? place : deck;
+        if (canvas.parentNode !== home) home.append(canvas);
+      };
+      size(); addEventListener("resize", size);
+      let u = 5.6, beat = 0, pitch = 0, away = false;
+      whileSeen(place, (t, dt) => {
+        const push = Math.max(0, Math.sin(t * TAU / 6.5)) ** 2;
+        u += dt * (away ? 0.7 : 0.09 + 0.13 * push); beat += dt * (2.2 + 6.5 * push);
+        const home = canvas.parentNode, W = home.clientWidth, H = home.clientHeight, half = w / dpr / 2;
+        const at = (v) => [W / 2 + (innerWidth / 2 + half + 30) * Math.sin(v),
+          phone ? H - 62 + 14 * Math.sin(1.7 * v) : H * (0.4 + 0.27 * Math.sin(1.7 * v + 0.6) + 0.04 * Math.sin(3.1 * v))];
+        const [x, y] = at(u), [x2, y2] = at(u + 0.01), dx = x2 - x, dy = y2 - y;
+        const flip = dx > 0 ? -1 : 1;                              // the picture faces left
+        const aim = Math.max(-0.35, Math.min(0.35, Math.atan2(dy, Math.abs(dx) + 0.4)));
+        pitch += (aim - pitch) * Math.min(1, dt * 2);
+        away = Math.abs(x - W / 2) > innerWidth / 2 + half;        // out of sight, it turns round quickly
+        const reading = deck.querySelector(".lift, .chosen");
+        canvas.style.zIndex = phone ? 0 : dx > 0 && !reading ? 2 : -1;
+        canvas.style.transform = `translate(${(x - half).toFixed(1)}px,${(y - canvas.height / dpr / 2).toFixed(1)}px) scaleX(${flip}) rotate(${(-pitch + Math.sin(beat) * 0.02).toFixed(4)}rad)`;
+        drawFish(c, fish, w, h, room, beat, push);
       });
     };
     fish.src = "images/snailfish-swim.webp";

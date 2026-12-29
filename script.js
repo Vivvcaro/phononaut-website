@@ -76,7 +76,7 @@ if (wave) {
 (function () {
   var deck = document.getElementById('quotes');
   if (!deck) return;
-  var cards = Array.prototype.slice.call(deck.children);
+  var cards = Array.prototype.slice.call(deck.querySelectorAll('.quote'));
   deck.classList.add('deck');
   var spread = false, hover = -1, chosen = -1, n = cards.length, mid = (n - 1) / 2;
   cards.forEach(function (c, i) { c.tabIndex = 0; c.setAttribute('role', 'button'); c.setAttribute('aria-label', c.querySelector('blockquote').textContent + ' ' + c.querySelector('b').textContent + ' ' + c.querySelector('figcaption span').textContent); });
